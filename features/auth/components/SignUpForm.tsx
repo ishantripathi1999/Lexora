@@ -95,7 +95,7 @@ export default function SignUpForm() {
         name: userDetails.name.trim(),
         email: userDetails.email.trim(),
         password: userDetails.password,
-        callbackURL: `${window.location.origin}/`,
+        callbackURL: `${window.location.origin}/app`,
       });
       if (error) {
         setError(error?.message || "Something went wrong. Please try again.");
@@ -115,7 +115,7 @@ export default function SignUpForm() {
     try {
       await authClient.signIn.social({
         provider: "google",
-        callbackURL: `${window.location.origin}/`,
+        callbackURL: `${window.location.origin}/app`,
         errorCallbackURL: `${window.location.origin}/signin`,
       });
     } catch (error) {

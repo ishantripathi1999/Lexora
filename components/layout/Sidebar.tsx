@@ -62,11 +62,11 @@ export default function AppSidebar() {
             Workspace
           </SidebarGroupLabel>
           <SidebarGroupContent>
-            <Link href="/">
+            <Link href="/app">
               <SidebarMenu className="gap-0">
                 <SidebarMenuItem>
                   <SidebarMenuButton
-                    isActive={pathname === "/"}
+                    isActive={pathname === "/app"}
                     className="my-0.5 h-[34px] rounded-md px-[10px] text-[15px] text-sidebar-foreground data-active:bg-accent data-active:text-sidebar-foreground"
                   >
                     <Home className="size-4 text-primary" />

@@ -46,7 +46,7 @@ export default function SignInForm() {
         setError(error?.message || "Something went wrong. Please try again.");
         return;
       }
-      router.push("/");
+      router.push("/app");
     } catch (error) {
       setError("Something went wrong. Please try again.");
     } finally {
@@ -60,7 +60,7 @@ export default function SignInForm() {
     try {
       await authClient.signIn.social({
         provider: "google",
-        callbackURL: `${window.location.origin}/`,
+        callbackURL: `${window.location.origin}/app`,
         errorCallbackURL: `${window.location.origin}/signin`,
       });
     } catch (error) {
