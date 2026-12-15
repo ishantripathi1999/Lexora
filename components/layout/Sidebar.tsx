@@ -114,6 +114,21 @@ export default function AppSidebar() {
                 </SidebarMenuItem>
               </SidebarMenu>
             </Link>
+            <Link href="/assistant">
+              <SidebarMenu className="gap-0">
+                <SidebarMenuItem>
+                  <SidebarMenuButton
+                    isActive={pathname === "/assistant"}
+                    className="my-0.5 h-[34px] rounded-md px-[10px] text-[15px] text-sidebar-foreground data-active:bg-accent data-active:text-sidebar-foreground"
+                  >
+                    <span className="grid size-4 place-items-center text-[17px] leading-none text-primary">
+                      ✦
+                    </span>
+                    <span>AI Assistant</span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              </SidebarMenu>
+            </Link>
           </SidebarGroupContent>
         </SidebarGroup>
         <SidebarGroup className="m-0 gap-0 p-0 mt-5">
