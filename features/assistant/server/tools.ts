@@ -28,12 +28,10 @@ async function searchDocuments({
     if (operation) {
       filter["operation"] = { ["$in"]: operation };
     }
-    if (fromDate) {
-      filter["createdAt"] = { ["$gte"]: fromDate };
+    if (fromDate && toDate) {
+      filter["createdAt"] = { ["$gte"]: fromDate, ["$lte"]: toDate };
     }
-    if (toDate) {
-      filter["createdAt"] = { ["$lte"]: toDate };
-    }
+
     const data = await Document.find(filter)
       .sort({ [sortBy]: sortOrder })
       .limit(limit)
@@ -41,6 +39,7 @@ async function searchDocuments({
 
     return { success: true, length: data.length, data };
   } catch (error) {
+    console.log(error);
     return {
       success: false,
       message: "Error occurred while finding documents",
@@ -73,12 +72,13 @@ async function searchHistory({
     if (operation) {
       filter["operation"] = { ["$in"]: operation };
     }
-    if (fromDate) {
-      filter["createdAt"] = { ["$gte"]: fromDate };
+
+    if (fromDate && toDate) {
+      filter["createdAt"] = { ["$gte"]: fromDate, ["$lte"]: toDate };
     }
-    if (toDate) {
-      filter["createdAt"] = { ["$lte"]: toDate };
-    }
+
+    console.log("filter", filter);
+
     const data = await History.find(filter)
       .sort({ [sortBy]: sortOrder })
       .limit(limit)
@@ -86,6 +86,8 @@ async function searchHistory({
 
     return { success: true, length: data.length, data };
   } catch (error) {
+    console.log(error);
+
     return {
       success: false,
       message: "Error occurred while finding history",

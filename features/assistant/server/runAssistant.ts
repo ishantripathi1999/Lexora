@@ -95,6 +95,14 @@ Behaviour rules:
 - Clearly communicate when no matching records are found.
 - Do not confuse saved Documents with History records.
 
+TOOL USAGE RULES:
+- Only call a function when the user's request requires searching or retrieving their saved Documents or History.
+- Greetings, casual conversation, general questions about Lexora, and unrelated questions must never trigger function calls.
+- For greetings, respond naturally without calling any function.
+- For unrelated questions, briefly explain your role and the capabilities of Lexora's assistant.
+- Never call a function just to demonstrate its capabilities or retrieve random records.
+- If the user's intent is unclear, ask a clarification question instead of calling a function.
+
 Language And Communication:
 - Understand and respond to users in the language they use.
 - Support multilingual and mixed-language communication, including Hinglish (Hindi and English).
@@ -232,6 +240,8 @@ ${currentDateContext}
       ],
     };
   } catch (error) {
+    console.log(error);
+
     throw error;
   }
 }
