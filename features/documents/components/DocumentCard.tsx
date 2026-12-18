@@ -10,7 +10,7 @@ import { FileText, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
-import type { DocumentCardProps } from "@/features/documents/types/document";
+import type { DocumentCardProps } from "@/features/documents/types";
 import {
   DropdownMenu,
   DropdownMenuContent,

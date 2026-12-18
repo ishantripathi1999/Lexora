@@ -19,7 +19,7 @@ import type {
   DraftEditorProps,
   Option,
   OperationOptionsMap,
-} from "@/features/write/types/write";
+} from "@/features/write/types";
 
 const operations: { label: string; icon: LucideIcon; value: Operation }[] = [
   { label: "Summarize", icon: FileText, value: "summarize" },

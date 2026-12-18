@@ -1,4 +1,4 @@
-import type { RecentActivityItemProps } from "@/features/home/types/home";
+import type { RecentActivityItemProps } from "@/features/home/types";
 
 export default function RecentActivityItem({
   operation,

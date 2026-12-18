@@ -12,7 +12,7 @@ import { toast } from "sonner";
 import copyToClipboard from "@/utils/copyToClipboard";
 import ResultLoading from "@/features/write/components/ResultLoading";
 import { createDocument } from "@/features/documents/actions/document.action";
-import type { LexoraResultProps } from "@/features/write/types/write";
+import type { LexoraResultProps } from "@/features/write/types";
 
 export default function LexoraResult({
   result,

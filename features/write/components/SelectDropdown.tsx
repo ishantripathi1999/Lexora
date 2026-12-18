@@ -5,7 +5,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import type { SelectDropdownProps } from "@/features/write/types/write";
+import type { SelectDropdownProps } from "@/features/write/types";
 export default function SelectDropdown({
   label,
   options,

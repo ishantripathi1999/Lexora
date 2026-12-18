@@ -5,7 +5,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import type { SettingsPanelProps } from "@/features/settings/types/settings";
+import type { SettingsPanelProps } from "@/features/settings/types";
 
 export default function SettingsPanel({
   title,

@@ -6,7 +6,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { ArrowUpRight } from "lucide-react";
-import type { WritingToolCardProps } from "@/features/home/types/home";
+import type { WritingToolCardProps } from "@/features/home/types";
 
 export default function WritingToolCard({
   title,

@@ -1,5 +1,5 @@
 import { operationLabels } from "@/types/operation";
-import type { HistoryEntryProps } from "@/features/history/types/history";
+import type { HistoryEntryProps } from "@/features/history/types";
 
 export default function HistoryEntry({
   id,

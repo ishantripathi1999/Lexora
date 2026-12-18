@@ -1,5 +1,5 @@
 import { Label } from "@/components/ui/label";
-import type { SettingsFieldRowProps } from "@/features/settings/types/settings";
+import type { SettingsFieldRowProps } from "@/features/settings/types";
 
 export default function SettingsFieldRow({
   id,

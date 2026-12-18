@@ -1,5 +1,9 @@
 import type { Dispatch, SetStateAction } from "react";
 import type { Operation } from "@/types/operation";
+import * as z from "zod";
+import { inputSchema } from "@/features/write/server/schemas/generate.schema";
+
+export type GenerateInput = z.infer<typeof inputSchema>;
 
 export interface WriteResult {
   resultText: string;

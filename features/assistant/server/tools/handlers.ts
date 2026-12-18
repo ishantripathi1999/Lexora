@@ -1,5 +1,11 @@
-import { searchDocumentsArgsSchema, searchHistoryArgsSchema } from "./schema";
-import type { SearchDocumentsArgs, SearchHistoryArgs } from "./types";
+import {
+  searchDocumentsArgsSchema,
+  searchHistoryArgsSchema,
+} from "@/features/assistant/server/schemas/toolArguments";
+import type {
+  SearchDocumentsArgs,
+  SearchHistoryArgs,
+} from "@/features/assistant/types";
 import { QueryFilter } from "mongoose";
 import Document from "@/models/document.model";
 import History from "@/models/history.model";

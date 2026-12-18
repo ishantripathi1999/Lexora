@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useSearchParams } from "next/navigation";
 import DraftEditor from "@/features/write/components/DraftEditor";
 import LexoraResult from "@/features/write/components/LexoraResult";
-import type { WriteResult } from "@/features/write/types/write";
+import type { WriteResult } from "@/features/write/types";
 
 export default function WritePage() {
   const [draftText, setDraftText] = useState<string>("");

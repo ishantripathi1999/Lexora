@@ -7,7 +7,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import type { SettingsSelectProps } from "@/features/settings/types/settings";
+import type { SettingsSelectProps } from "@/features/settings/types";
 
 export default function SettingsSelect({
   id,

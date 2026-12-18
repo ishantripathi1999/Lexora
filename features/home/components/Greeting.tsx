@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import dayjs from "dayjs";
-import type { GreetingProps } from "@/features/home/types/home";
+import type { GreetingProps } from "@/features/home/types";
 
 function getGreeting(hour: number) {
   if (hour >= 5 && hour < 12) return "Good morning";

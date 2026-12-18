@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import type { HistoryRecord } from "@/features/history/types/history";
+import type { HistoryRecord } from "@/features/history/types";
 import { operationValues } from "@/types/operation";
 
 const historySchema = new mongoose.Schema<HistoryRecord>(

@@ -12,7 +12,7 @@ import { useState, useMemo } from "react";
 import type {
   HistoryClientProps,
   HistoryItem,
-} from "@/features/history/types/history";
+} from "@/features/history/types";
 import { Operation } from "@/types/operation";
 
 const operations: { label: string; value: Operation | "all" }[] = [

@@ -17,7 +17,7 @@ import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import React, { useState, useEffect } from "react";
 import { authClient } from "@/lib/authClient";
-import type { SignInUser } from "@/features/auth/types/auth";
+import type { SignInUser } from "@/features/auth/types";
 
 export default function SignInForm() {
   const [userDetails, setUserDetails] = useState<SignInUser>({

@@ -16,7 +16,7 @@ import { toast } from "sonner";
 import { createDocument } from "@/features/documents/actions/document.action";
 import { useState } from "react";
 import { operationLabels } from "@/types/operation";
-import type { HistoryDetailDialogProps } from "@/features/history/types/history";
+import type { HistoryDetailDialogProps } from "@/features/history/types";
 
 export default function HistoryDetailDialog({
   open,

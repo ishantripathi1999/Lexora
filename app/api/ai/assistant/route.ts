@@ -1,13 +1,8 @@
 import { NextResponse } from "next/server";
-import generateResult from "@/features/write/server/generateResult";
 import { auth } from "@/lib/auth";
 import { headers } from "next/headers";
 import * as z from "zod";
-import dbConnect from "@/lib/mongodb";
-import History from "@/models/history.model";
-import { inputSchema } from "@/features/write/server/schema";
-import { createPrompt } from "@/features/write/server/utils";
-import runAssistant from "@/features/assistant/server/runAssistant";
+import runAssistant from "@/features/assistant/server/services/runAssistant";
 
 export async function POST(request: Request) {
   try {

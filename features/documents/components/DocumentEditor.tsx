@@ -10,7 +10,7 @@ import { useState, useEffect, useRef } from "react";
 import copyToClipboard from "@/utils/copyToClipboard";
 import { toast } from "sonner";
 import { updateDocument } from "@/features/documents/actions/document.action";
-import type { DocumentEditorProps } from "@/features/documents/types/document";
+import type { DocumentEditorProps } from "@/features/documents/types";
 
 export default function DocumentEditor({ title, response, id }: DocumentEditorProps) {
   const [documentTitle, setDocumentTitle] = useState<string>(title);

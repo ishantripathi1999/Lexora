@@ -68,4 +68,25 @@ const inputSchema = z.discriminatedUnion("operation", [
   }),
 ]);
 
-export { inputSchema };
+const outputSchema = z.object({
+  resultTitle: z.string(),
+  resultText: z.string(),
+});
+
+const responseJsonSchema = {
+  type: "object",
+  properties: {
+    resultTitle: {
+      type: "string",
+      description: "A concise, meaningful title suitable for a saved document.",
+    },
+    resultText: {
+      type: "string",
+      description:
+        "The complete generated content for the requested operation.",
+    },
+  },
+  required: ["resultTitle", "resultText"],
+};
+
+export { inputSchema, outputSchema, responseJsonSchema };

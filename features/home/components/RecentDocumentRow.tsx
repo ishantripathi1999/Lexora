@@ -1,5 +1,5 @@
 import { FileText } from "lucide-react";
-import type { RecentDocumentRowProps } from "@/features/home/types/home";
+import type { RecentDocumentRowProps } from "@/features/home/types";
 
 export default function RecentDocumentRow({
   title,

@@ -1,0 +1,136 @@
+import ai from "@/lib/gemini";
+import {
+  availableTools,
+  isValidToolName,
+} from "@/features/assistant/server/tools/handlers";
+import {
+  searchDocumentsDeclaration,
+  searchHistoryDeclaration,
+} from "@/features/assistant/server/tools/functionDeclarations";
+import { getAssistantSystemInstruction } from "@/features/assistant/server/prompts/systemInstruction";
+import {
+  assistantResponseJsonSchema,
+  assistantResponseSchema,
+} from "@/features/assistant/server/schemas/assistant.schema";
+
+async function runAssistant(input: string, user: string) {
+  try {
+    const system_instruction = getAssistantSystemInstruction();
+
+    let interaction = await ai.interactions.create({
+      model: "gemini-3.5-flash-lite",
+      system_instruction,
+      input,
+      tools: [searchDocumentsDeclaration, searchHistoryDeclaration],
+      response_format: {
+        type: "text",
+        mime_type: "application/json",
+        schema: assistantResponseJsonSchema,
+      },
+    });
+
+    const frontendData = [];
+    while (true) {
+      const functionCalls =
+        interaction?.steps?.filter((step) => step.type === "function_call") ||
+        [];
+
+      if (!functionCalls.length) {
+        break;
+      }
+
+      let functionResults = [];
+      for (let step of functionCalls) {
+        const { name: stepName, id: stepId, arguments: args } = step;
+        if (!isValidToolName(stepName)) {
+          functionResults.push({
+            type: "function_result" as const,
+            name: stepName,
+            call_id: stepId,
+            is_error: true,
+            result: {
+              success: false,
+              message: "Requested function does not exist.",
+            },
+          });
+          continue;
+        } else {
+          const { func, argsSchema } = availableTools[stepName];
+          const validatedArgs = argsSchema.safeParse({ ...args, user });
+          if (!validatedArgs.success) {
+            functionResults.push({
+              type: "function_result" as const,
+              name: stepName,
+              call_id: stepId,
+              is_error: true,
+              result: {
+                success: false,
+                message: "Arguments of requested function are invalid",
+              },
+            });
+            continue;
+          }
+          const result = await func(validatedArgs.data);
+          if (!result.success) {
+            functionResults.push({
+              type: "function_result" as const,
+              name: stepName,
+              call_id: stepId,
+              is_error: true,
+              result,
+            });
+          } else {
+            functionResults.push({
+              type: "function_result" as const,
+              name: stepName,
+              call_id: stepId,
+              result,
+            });
+            frontendData.push({
+              type:
+                stepName === "searchDocuments"
+                  ? "document_list"
+                  : "history_list",
+              data: result.data,
+            });
+          }
+        }
+      }
+
+      interaction = await ai.interactions.create({
+        model: "gemini-3.5-flash-lite",
+        system_instruction,
+        input: functionResults,
+        tools: [searchDocumentsDeclaration, searchHistoryDeclaration],
+        response_format: {
+          type: "text",
+          mime_type: "application/json",
+          schema: assistantResponseJsonSchema,
+        },
+        previous_interaction_id: interaction.id,
+      });
+    }
+    const jsonOutput = JSON.parse(interaction.output_text as string);
+    const validatedResponse = assistantResponseSchema.parse(jsonOutput);
+
+    return {
+      blocks: [
+        {
+          type: "text",
+          content: validatedResponse.message,
+        },
+        ...frontendData,
+        {
+          type: "text",
+          content: validatedResponse.followUpMessage,
+        },
+      ],
+    };
+  } catch (error) {
+    console.log(error);
+
+    throw error;
+  }
+}
+
+export default runAssistant;

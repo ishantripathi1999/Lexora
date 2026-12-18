@@ -7,7 +7,7 @@ import DocumentCard from "@/features/documents/components/DocumentCard";
 import NoDocuments from "@/features/documents/components/NoDocuments";
 import NoMatchingDocuments from "@/features/documents/components/NoMatchingDocuments";
 import { operationLabels, Operation } from "@/types/operation";
-import { Document } from "../types/document";
+import { Document } from "../types";
 import { useState, useMemo } from "react";
 
 interface DocumentClientProps {

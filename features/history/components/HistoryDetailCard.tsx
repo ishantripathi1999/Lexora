@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import copyToClipboard from "@/utils/copyToClipboard";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import type { HistoryDetailCardProps } from "@/features/history/types/history";
+import type { HistoryDetailCardProps } from "@/features/history/types";
 
 export default function HistoryDetailCard({
   label,

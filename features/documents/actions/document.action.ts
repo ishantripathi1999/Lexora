@@ -9,7 +9,7 @@ import type {
   CreateDocumentInput,
   UpdateDocumentInput,
   DeleteDocumentInput,
-} from "@/features/documents/types/document";
+} from "@/features/documents/types";
 import { operationValues } from "@/types/operation";
 import { revalidatePath } from "next/cache";
 

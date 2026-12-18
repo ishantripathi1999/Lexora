@@ -4,7 +4,7 @@ import dbConnect from "@/lib/mongodb";
 import Document from "@/models/document.model";
 import { connection } from "next/server";
 import mongoose from "mongoose";
-import type { DocumentPageProps } from "@/features/documents/types/document";
+import type { DocumentPageProps } from "@/features/documents/types";
 import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
