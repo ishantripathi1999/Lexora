@@ -1,4 +1,11 @@
+import { searchDocumentsArgsSchema, searchHistoryArgsSchema } from "./schema";
+import type { SearchDocumentsArgs, SearchHistoryArgs } from "./types";
+import { QueryFilter } from "mongoose";
+import Document from "@/models/document.model";
+import History from "@/models/history.model";
+
 async function searchDocuments({
+  user,
   query,
   operation,
   fromDate,
@@ -6,19 +13,43 @@ async function searchDocuments({
   sortBy,
   sortOrder,
   limit,
-}: {
-  query?: string;
-  operation?: string[];
-  fromDate?: string;
-  toDate?: string;
-  sortBy?: string;
-  sortOrder?: string;
-  limit?: number;
-}) {
-  console.log("searchDocuments called...");
+}: SearchDocumentsArgs) {
+  try {
+    const filter: QueryFilter<Document> = { user };
+
+    if (query) {
+      const escapedQuery = query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+      filter["$or"] = [
+        { title: { $regex: escapedQuery, $options: "i" } },
+        { response: { $regex: escapedQuery, $options: "i" } },
+      ];
+    }
+    if (operation) {
+      filter["operation"] = { ["$in"]: operation };
+    }
+    if (fromDate) {
+      filter["createdAt"] = { ["$gte"]: fromDate };
+    }
+    if (toDate) {
+      filter["createdAt"] = { ["$lte"]: toDate };
+    }
+    const data = await Document.find(filter)
+      .sort({ [sortBy]: sortOrder })
+      .limit(limit)
+      .lean();
+
+    return { success: true, length: data.length, data };
+  } catch (error) {
+    return {
+      success: false,
+      message: "Error occurred while finding documents",
+    };
+  }
 }
 
 async function searchHistory({
+  user,
   query,
   operation,
   fromDate,
@@ -26,19 +57,48 @@ async function searchHistory({
   sortBy,
   sortOrder,
   limit,
-}: {
-  query?: string;
-  operation?: string;
-  fromDate?: string;
-  toDate?: string;
-  sortBy?: string;
-  sortOrder?: string;
-  limit?: number;
-}) {}
+}: SearchHistoryArgs) {
+  try {
+    const filter: QueryFilter<Document> = { user };
+
+    if (query) {
+      const escapedQuery = query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+      filter["$or"] = [
+        { title: { $regex: escapedQuery, $options: "i" } },
+        { response: { $regex: escapedQuery, $options: "i" } },
+        { original: { $regex: escapedQuery, $options: "i" } },
+      ];
+    }
+    if (operation) {
+      filter["operation"] = { ["$in"]: operation };
+    }
+    if (fromDate) {
+      filter["createdAt"] = { ["$gte"]: fromDate };
+    }
+    if (toDate) {
+      filter["createdAt"] = { ["$lte"]: toDate };
+    }
+    const data = await History.find(filter)
+      .sort({ [sortBy]: sortOrder })
+      .limit(limit)
+      .lean();
+
+    return { success: true, length: data.length, data };
+  } catch (error) {
+    return {
+      success: false,
+      message: "Error occurred while finding history",
+    };
+  }
+}
 
 const availableTools = {
-  searchDocuments,
-  searchHistory,
+  searchDocuments: {
+    func: searchDocuments,
+    argsSchema: searchDocumentsArgsSchema,
+  },
+  searchHistory: { func: searchHistory, argsSchema: searchHistoryArgsSchema },
 };
 
 type ToolName = keyof typeof availableTools;

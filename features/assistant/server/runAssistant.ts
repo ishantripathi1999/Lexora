@@ -1,6 +1,32 @@
 import ai from "@/lib/gemini";
 import { availableTools, isValidToolName } from "./tools";
-import { searchDocumentsDeclaration, searchHistoryDeclaration } from "./functionDeclarations";
+import {
+  searchDocumentsDeclaration,
+  searchHistoryDeclaration,
+} from "./functionDeclarations";
+import z from "zod";
+
+const assistantResponseSchema = z.object({
+  message: z.string(),
+  followUpMessage: z.string(),
+});
+
+const assistantResponseJsonSchema = {
+  type: "object",
+  properties: {
+    message: {
+      type: "string",
+      description:
+        "A brief conversational message introducing or explaining the retrieved data.",
+    },
+    followUpMessage: {
+      type: "string",
+      description:
+        "A relevant follow-up suggestion based on the user's request and retrieved data.",
+    },
+  },
+  required: ["message", "followUpMessage"],
+};
 
 function getCurrentDateContext() {
   const now = new Date();
@@ -86,7 +112,7 @@ Use the provided current date and timezone when interpreting relative date expre
 Convert these expressions into appropriate date filters when calling the available functions.
 `;
 
-async function runAssistant(input: string) {
+async function runAssistant(input: string, user: string) {
   try {
     const currentDateContext = getCurrentDateContext();
 
@@ -96,33 +122,115 @@ ${baseSystemInstruction}
 ${currentDateContext}
 `;
 
-    const interaction = await ai.interactions.create({
+    let interaction = await ai.interactions.create({
       model: "gemini-3.5-flash-lite",
       system_instruction,
       input,
       tools: [searchDocumentsDeclaration, searchHistoryDeclaration],
+      response_format: {
+        type: "text",
+        mime_type: "application/json",
+        schema: assistantResponseJsonSchema,
+      },
     });
 
-    if (interaction.steps) {
-      const functions = interaction.steps.filter(
-        (step) => step.type === "function_call",
-      );
-      while (true) {
-        if (functions.length != 0) {
-          let result = [];
-          for (const step of functions) {
-            const name = step.name;
+    const frontendData = [];
+    while (true) {
+      const functionCalls =
+        interaction?.steps?.filter((step) => step.type === "function_call") ||
+        [];
 
-            if (!name || !isValidToolName(name)) {
-              throw new Error(`Unknown tool: ${name}`);
-            }
-            const func = availableTools[name];
+      if (!functionCalls.length) {
+        break;
+      }
+
+      let functionResults = [];
+      for (let step of functionCalls) {
+        const { name: stepName, id: stepId, arguments: args } = step;
+        if (!isValidToolName(stepName)) {
+          functionResults.push({
+            type: "function_result" as const,
+            name: stepName,
+            call_id: stepId,
+            is_error: true,
+            result: {
+              success: false,
+              message: "Requested function does not exist.",
+            },
+          });
+          continue;
+        } else {
+          const { func, argsSchema } = availableTools[stepName];
+          const validatedArgs = argsSchema.safeParse({ ...args, user });
+          if (!validatedArgs.success) {
+            functionResults.push({
+              type: "function_result" as const,
+              name: stepName,
+              call_id: stepId,
+              is_error: true,
+              result: {
+                success: false,
+                message: "Arguments of requested function are invalid",
+              },
+            });
+            continue;
+          }
+          const result = await func(validatedArgs.data);
+          if (!result.success) {
+            functionResults.push({
+              type: "function_result" as const,
+              name: stepName,
+              call_id: stepId,
+              is_error: true,
+              result,
+            });
+          } else {
+            functionResults.push({
+              type: "function_result" as const,
+              name: stepName,
+              call_id: stepId,
+              result,
+            });
+            frontendData.push({
+              type:
+                stepName === "searchDocuments"
+                  ? "document_list"
+                  : "history_list",
+              data: result.data,
+            });
           }
         }
       }
-    }
 
-    return interaction;
+      interaction = await ai.interactions.create({
+        model: "gemini-3.5-flash-lite",
+        system_instruction,
+        input: functionResults,
+        tools: [searchDocumentsDeclaration, searchHistoryDeclaration],
+        response_format: {
+          type: "text",
+          mime_type: "application/json",
+          schema: assistantResponseJsonSchema,
+        },
+        previous_interaction_id: interaction.id,
+      });
+    }
+    const jsonOutput = JSON.parse(interaction.output_text as string);
+    const validatedResponse = assistantResponseSchema.parse(jsonOutput);
+
+    return {
+      blocks: [
+        {
+          type: "text",
+          content: validatedResponse.message,
+        },
+        ...frontendData,
+        {
+          type: "text",
+          content: validatedResponse.followUpMessage,
+        },
+      ],
+    };
   } catch (error) {
     throw error;
   }
