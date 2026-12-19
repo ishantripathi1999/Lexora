@@ -17,10 +17,10 @@ export async function POST(request: Request) {
       );
     }
     const body = await request.json();
-    const { prompt } = body;
+    const { message } = body;
     const { id: user } = session.user;
 
-    const data = await runAssistant(prompt, user);
+    const data = await runAssistant(message, user);
 
     return NextResponse.json(
       {
