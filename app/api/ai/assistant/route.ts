@@ -3,6 +3,8 @@ import { auth } from "@/lib/auth";
 import { headers } from "next/headers";
 import * as z from "zod";
 import runAssistant from "@/features/assistant/server/services/runAssistant";
+import { userMessageSchema } from "@/features/assistant/server/schemas";
+import Message from "@/models/message.model";
 
 export async function POST(request: Request) {
   try {
@@ -17,15 +19,23 @@ export async function POST(request: Request) {
       );
     }
     const body = await request.json();
-    const { message } = body;
+    const { conversationId, clientId, content } = userMessageSchema.parse(body);
     const { id: user } = session.user;
 
-    const data = await runAssistant(message, user);
+    const data = await runAssistant(content, user);
+
+    const inserted = await Message.insertMany(
+      [
+        { conversationId, role: "user", content, clientId },
+        { conversationId, role: "assistant", content: data.blocks },
+      ],
+      { ordered: true, lean: true },
+    );
 
     return NextResponse.json(
       {
         success: true,
-        data,
+        data: { userMessage: inserted[0], assistantMessage: inserted[1] },
       },
       { status: 201 },
     );
@@ -42,7 +52,7 @@ export async function POST(request: Request) {
     return NextResponse.json(
       {
         success: false,
-        message: "An unexpected error occurred while generating response",
+        message: "An unexpected error occurred while getting results",
       },
       { status: 500 },
     );

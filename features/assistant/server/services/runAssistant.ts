@@ -11,7 +11,7 @@ import { getAssistantSystemInstruction } from "@/features/assistant/server/promp
 import {
   assistantResponseJsonSchema,
   assistantResponseSchema,
-} from "@/features/assistant/server/schemas/assistant.schema";
+} from "@/features/assistant/server/schemas";
 
 async function runAssistant(input: string, user: string) {
   try {
@@ -91,7 +91,7 @@ async function runAssistant(input: string, user: string) {
                 stepName === "searchDocuments"
                   ? "document_list"
                   : "history_list",
-              data: result.data,
+              content: result.data,
             });
           }
         }
