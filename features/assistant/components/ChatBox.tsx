@@ -6,166 +6,101 @@ import { Marker, MarkerContent } from "@/components/ui/marker";
 import { MessageGroup } from "@/components/ui/message";
 import { Textarea } from "@/components/ui/textarea";
 import ChatMessage from "@/features/assistant/components/ChatMessage";
-import { useState } from "react";
-import type { Document } from "@/features/documents/types";
-import type { HistoryItem } from "@/features/history/types";
+import { useEffect, useState } from "react";
 import { v4 as uuidv4 } from "uuid";
+import type { ChatBoxProps, UserMessageInput } from "../types";
+import type { ChatMessageView } from "@/features/assistant/types";
 
-type AssistantChatBlock =
-  | { type: "text"; content: string }
-  | { type: "document_list"; data: Document[] }
-  | { type: "history_list"; data: HistoryItem[] };
-
-type ChatMessage = {
-  id: string;
-  role: "user" | "assistant";
-  content: string | AssistantChatBlock[];
-  status: "sending" | "sent" | "failed";
-  clientId: string;
-};
-
-// const sampleChat: ChatMessage[] = [
-//   {
-//     _id: "6b2021b57dd255d720877001",
-//     conversationId: "6b2021b57dd255d720877101",
-//     role: "user",
-//     content: "Show my recent documents.",
-//     createdAt: new Date("2026-12-18T09:16:00+05:30"),
-//   },
-//   {
-//     _id: "6b2021b57dd255d720877002",
-//     conversationId: "6b2021b57dd255d720877101",
-//     role: "assistant",
-//     blocks: [
-//       { type: "text", content: "Here are your recent documents." },
-//       {
-//         type: "document_list",
-//         data: [
-//           {
-//             _id: "doc-react-patterns",
-//             title: "Reusable React Component Patterns",
-//             date: "Today · 9:18 AM",
-//             response:
-//               "Keep components focused, use clear props, and place state near the UI that depends on it to improve reuse and testing.",
-//           },
-//           {
-//             _id: "doc-next-router",
-//             title: "Next.js App Router Notes",
-//             date: "Yesterday · 4:35 PM",
-//             response:
-//               "The App Router maps folders to routes, uses Server Components for server-side work, and supports route-level loading and error UI.",
-//           },
-//           {
-//             _id: "doc-mongodb-indexing",
-//             title: "MongoDB Indexing Checklist",
-//             date: "Dec 15 · 2:10 PM",
-//             response:
-//               "Index frequently filtered or sorted fields, verify query plans, and balance faster reads against storage and write costs.",
-//           },
-//         ],
-//       },
-//       {
-//         type: "text",
-//         content:
-//           "Select a document to open it and continue where you left off.",
-//       },
-//     ],
-//     createdAt: new Date("2026-12-18T09:16:02+05:30"),
-//   },
-//   {
-//     _id: "6b2021b57dd255d720877003",
-//     conversationId: "6b2021b57dd255d720877102",
-//     role: "user",
-//     content: "Show my latest writing history.",
-//     createdAt: new Date("2026-12-18T09:20:00+05:30"),
-//   },
-//   {
-//     _id: "6b2021b57dd255d720877004",
-//     conversationId: "6b2021b57dd255d720877102",
-//     role: "assistant",
-//     blocks: [
-//       { type: "text", content: "Here are your latest writing operations." },
-//       {
-//         type: "history_list",
-//         data: [
-//           {
-//             _id: "history-project-update",
-//             title: "Project Update",
-//             date: "Today · 10:42 AM",
-//             response:
-//               "The project is slightly behind schedule because testing took longer than expected.",
-//           },
-//           {
-//             _id: "history-typescript-summary",
-//             title: "TypeScript Validation Summary",
-//             date: "Yesterday · 9:18 AM",
-//             response:
-//               "TypeScript checks code at compile time, while runtime validation verifies actual API data as it enters the application.",
-//           },
-//           {
-//             _id: "history-email-followup",
-//             title: "Proposal Follow-up Email",
-//             date: "Dec 15 · 4:35 PM",
-//             response:
-//               "Hi Maya, I wanted to follow up on the proposal I shared. When you have a chance, I’d love to hear your thoughts.",
-//           },
-//         ],
-//       },
-//       {
-//         type: "text",
-//         content:
-//           "You can visit your history page to browse all previous operations.",
-//       },
-//     ],
-//     createdAt: new Date("2026-12-18T09:20:02+05:30"),
-//   },
-// ];
-
-export default function ChatBox() {
+export default function ChatBox({
+  conversationId,
+  messagesData,
+}: ChatBoxProps) {
   const [message, setMessage] = useState<string>("");
-  const [chatHistory, setChatHistory] = useState<ChatMessage[]>([]);
+  const [chatHistory, setChatHistory] =
+    useState<ChatMessageView[]>(messagesData);
   const [isMessageSending, setIsMessageSending] = useState<boolean>(false);
 
   async function handleSendMessage() {
-    let clientId = uuidv4();
-    setIsMessageSending(true);
+    const clientId = uuidv4();
+
     setChatHistory((prev) => [
       ...prev,
       {
         id: clientId,
+        conversationId,
         role: "user",
         content: message,
-        status: "sending",
         clientId,
+        status: "sending",
+        createdAt: "",
       },
     ]);
+    const requestBody = {
+      conversationId,
+      content: message,
+      clientId,
+    } satisfies UserMessageInput;
+
+    setIsMessageSending(true);
     try {
-      const response = await fetch("/api/ai/route", {
+      const response = await fetch("/api/ai/assistant", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ message }),
+        body: JSON.stringify(requestBody),
       });
       if (!response.ok) {
         throw new Error(`HTTP Error: ${response.status}`);
       }
       const jsonResponse = await response.json();
       const { userMessage, assistantMessage } = jsonResponse.data;
+      console.log("userMessage", userMessage);
+      console.log("assistantMessage", assistantMessage);
+      console.log(chatHistory);
+
       setChatHistory((prev) =>
         prev.map((msg) =>
           msg.clientId === userMessage.clientId
-            ? { ...msg, status: "sent", id: userMessage._id }
+            ? {
+                id: userMessage._id.toString(),
+                conversationId: userMessage.conversationId,
+                role: userMessage.role,
+                content: userMessage.content,
+                clientId: userMessage.clientId,
+                status: "sent",
+                createdAt: userMessage.createdAt,
+              }
             : msg,
         ),
       );
-      setChatHistory((prev) => [...prev, assistantMessage]);
-    } catch (error) {
+      setChatHistory((prev) => [
+        ...prev,
+        {
+          id: assistantMessage._id.toString(),
+          conversationId: assistantMessage.conversationId,
+          role: assistantMessage.role,
+          content: assistantMessage.content,
+          createdAt: assistantMessage.createdAt,
+        },
+      ]);
+    } catch {
+      setChatHistory((prev) =>
+        prev.map((msg) =>
+          msg.clientId === clientId
+            ? {
+                ...msg,
+                status: "failed",
+              }
+            : msg,
+        ),
+      );
     } finally {
       setIsMessageSending(false);
       setMessage("");
     }
   }
+
   return (
     <>
       <div className="min-h-0 flex-1 overflow-y-auto">
@@ -176,8 +111,8 @@ export default function ChatBox() {
           >
             <MarkerContent>Today</MarkerContent>
           </Marker>
-          {chatHistory.map((message, idx) => (
-            <ChatMessage key={idx} message={message} />
+          {chatHistory.map((message) => (
+            <ChatMessage key={message.id} message={message} />
           ))}
         </MessageGroup>
       </div>

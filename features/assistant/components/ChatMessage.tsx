@@ -6,24 +6,10 @@ import {
   MessageContent,
   MessageFooter,
 } from "@/components/ui/message";
+import type { ChatMessageView } from "@/features/assistant/types";
 import DataList from "./DataList";
-import type { Document } from "@/features/documents/types";
-import type { HistoryItem } from "@/features/history/types";
 
-type AssistantChatBlock =
-  | { type: "text"; content: string }
-  | { type: "document_list"; data: Document[] }
-  | { type: "history_list"; data: HistoryItem[] };
-
-type ChatMessage = {
-  id: string;
-  role: "user" | "assistant";
-  content: string | AssistantChatBlock[];
-  status: "sending" | "sent" | "failed";
-  clientId: string;
-};
-
-export default function ChatMessage({ message }: { message: ChatMessage }) {
+export default function ChatMessage({ message }: { message: ChatMessageView }) {
   const isUser = message.role === "user";
 
   return (
@@ -80,6 +66,7 @@ export default function ChatMessage({ message }: { message: ChatMessage }) {
         {message.status === "failed" && (
           <MessageFooter>Failed. Retry</MessageFooter>
         )}
+        {message.status === "sent" && <MessageFooter>Sent</MessageFooter>}
       </MessageContent>
     </Message>
   );

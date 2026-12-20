@@ -1,7 +1,7 @@
 import mongoose from "mongoose";
-import type { Message } from "@/features/assistant/types";
+import type { MessageRecord } from "@/features/assistant/server/types";
 
-const messageSchema = new mongoose.Schema<Message>(
+const messageSchema = new mongoose.Schema<MessageRecord>(
   {
     conversationId: {
       type: mongoose.Schema.Types.ObjectId,
@@ -24,6 +24,6 @@ const messageSchema = new mongoose.Schema<Message>(
 );
 
 const Message =
-  (mongoose.models.Message as mongoose.Model<Message> | undefined) ??
-  mongoose.model<Message>("Message", messageSchema);
+  (mongoose.models.Message as mongoose.Model<MessageRecord> | undefined) ??
+  mongoose.model<MessageRecord>("Message", messageSchema);
 export default Message;

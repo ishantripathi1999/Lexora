@@ -1,7 +1,6 @@
 import mongoose from "mongoose";
-import type { Conversation } from "@/features/assistant/types";
-
-const conversationSchema = new mongoose.Schema<Conversation>(
+import type { ConversationRecord } from "@/features/assistant/server/types";
+const conversationSchema = new mongoose.Schema<ConversationRecord>(
   {
     user: {
       type: mongoose.Schema.Types.ObjectId,
@@ -16,6 +15,8 @@ const conversationSchema = new mongoose.Schema<Conversation>(
 );
 
 const Conversation =
-  (mongoose.models.Conversation as mongoose.Model<Conversation> | undefined) ??
-  mongoose.model<Conversation>("Conversation", conversationSchema);
+  (mongoose.models.Conversation as
+    | mongoose.Model<ConversationRecord>
+    | undefined) ??
+  mongoose.model<ConversationRecord>("Conversation", conversationSchema);
 export default Conversation;

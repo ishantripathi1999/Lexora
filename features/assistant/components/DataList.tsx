@@ -1,11 +1,11 @@
 import Link from "next/link";
-import { ArrowUpRight, Clock3, FileText, Send } from "lucide-react";
-import type { Document } from "@/features/documents/types";
-import type { HistoryItem } from "@/features/history/types";
+import { ArrowUpRight, Clock3, FileText } from "lucide-react";
+import type { AssistantListItem } from "@/features/assistant/types";
 
-type DataListProps =
-  | { type: "document_list"; items: Document[] }
-  | { type: "history_list"; items: HistoryItem[] };
+type DataListProps = {
+  type: "document_list" | "history_list";
+  items: AssistantListItem[];
+};
 
 export default function DataList({ type, items }: DataListProps) {
   const isDocumentList = type === "document_list";

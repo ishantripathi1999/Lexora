@@ -1,28 +1,38 @@
-import * as z from "zod";
-import {
-  searchDocumentsArgsSchema,
-  searchHistoryArgsSchema,
-} from "@/features/assistant/server/schemas";
-import type { Types } from "mongoose";
-import type { DocumentRecord } from "../documents/types";
-import type { HistoryRecord } from "../history/types";
+import type { Document } from "@/features/documents/types";
+import type { HistoryItem } from "@/features/history/types";
 
-export type SearchDocumentsArgs = z.infer<typeof searchDocumentsArgsSchema>;
-export type SearchHistoryArgs = z.infer<typeof searchHistoryArgsSchema>;
+export type AssistantListItem = Pick<
+  Document | HistoryItem,
+  "id" | "title" | "response" | "date" | "operation"
+>;
 
-export type AssistantBlock =
+export type AssistantBlockResponse =
   | { type: "text"; content: string }
-  | { type: "document_list"; content: DocumentRecord }
-  | { type: "history_list"; content: HistoryRecord };
+  | { type: "document_list"; data: AssistantListItem[] }
+  | { type: "history_list"; data: AssistantListItem[] };
 
-export interface Message {
-  conversationId: Types.ObjectId;
+export type MessageResponse = {
+  id: string;
+  conversationId: string;
   role: "user" | "assistant";
-  content: string | AssistantBlock[];
+  content: string | AssistantBlockResponse[];
   clientId?: string;
+  createdAt: string;
+};
+
+export type ChatMessageStatus = "sending" | "sent" | "failed";
+
+export type ChatMessageView = MessageResponse & {
+  status?: ChatMessageStatus;
+};
+
+export interface UserMessageInput {
+  conversationId: string;
+  content: string;
+  clientId: string;
 }
 
-export interface Conversation {
-  user: Types.ObjectId;
-  title: string;
+export interface ChatBoxProps {
+  conversationId: string;
+  messagesData: MessageResponse[];
 }

@@ -4,34 +4,17 @@ import { headers } from "next/headers";
 import dbConnect from "@/lib/mongodb";
 import * as z from "zod";
 import Document from "@/models/document.model";
-import mongoose from "mongoose";
 import type {
   CreateDocumentInput,
   UpdateDocumentInput,
   DeleteDocumentInput,
-} from "@/features/documents/types";
-import { operationValues } from "@/types/operation";
+} from "@/features/documents/server/types";
+import {
+  createDocumentSchema,
+  updateDocumentSchema,
+  deleteDocumentSchema,
+} from "@/features/documents/server/schemas";
 import { revalidatePath } from "next/cache";
-
-const createDocumentSchema = z.object({
-  title: z.string().nonempty("Cannot be empty"),
-  response: z.string().nonempty("Cannot be empty"),
-  operation: z.enum(operationValues),
-});
-
-const updateDocumentSchema = z.object({
-  title: z.string(),
-  response: z.string(),
-  id: z.string().refine((val) => mongoose.isValidObjectId(val), {
-    message: "Invalid MongoDB ObjectId",
-  }),
-});
-
-const deleteDocumentSchema = z.object({
-  id: z.string().refine((val) => mongoose.isValidObjectId(val), {
-    message: "Invalid MongoDB ObjectId",
-  }),
-});
 
 export async function createDocument(document: CreateDocumentInput) {
   try {

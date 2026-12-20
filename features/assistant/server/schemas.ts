@@ -1,33 +1,8 @@
 import * as z from "zod";
 import { operationValues } from "@/types/operation";
+import type { UserMessageInput } from "@/features/assistant/types";
 
-const searchDocumentsArgsSchema = z
-  .object({
-    user: z.string(),
-
-    query: z.string().trim().min(1).optional(),
-
-    operation: z.array(z.enum(operationValues)).optional(),
-
-    fromDate: z.iso.date().optional(),
-
-    toDate: z.iso.date().optional(),
-
-    sortBy: z.enum(["createdAt", "updatedAt"]).default("createdAt"),
-
-    sortOrder: z.enum(["asc", "desc"]).default("desc"),
-
-    limit: z.number().int().min(1).max(50).default(10),
-  })
-  .refine(
-    (data) => !data.fromDate || !data.toDate || data.fromDate <= data.toDate,
-    {
-      message: "fromDate cannot be later than toDate",
-      path: ["fromDate"],
-    },
-  );
-
-const searchHistoryArgsSchema = z
+const searchArgsSchema = z
   .object({
     user: z.string(),
 
@@ -75,7 +50,7 @@ const assistantResponseJsonSchema = {
   required: ["message", "followUpMessage"],
 };
 
-const userMessageSchema = z.object({
+const userMessageSchema: z.ZodType<UserMessageInput> = z.object({
   conversationId: z.string().min(1, "Conversation ID is required"),
 
   content: z.string().trim().min(1, "Message cannot be empty"),
@@ -86,7 +61,6 @@ const userMessageSchema = z.object({
 export {
   assistantResponseSchema,
   assistantResponseJsonSchema,
-  searchDocumentsArgsSchema,
-  searchHistoryArgsSchema,
+  searchArgsSchema,
   userMessageSchema,
 };

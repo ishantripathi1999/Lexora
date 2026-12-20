@@ -12,8 +12,13 @@ import {
   assistantResponseJsonSchema,
   assistantResponseSchema,
 } from "@/features/assistant/server/schemas";
+import type { AssistantResponse } from "@/features/assistant/server/types";
+import type { AssistantBlockResponse } from "@/features/assistant/types";
 
-async function runAssistant(input: string, user: string) {
+async function runAssistant(
+  input: string,
+  user: string,
+): Promise<{ blocks: AssistantBlockResponse[] }> {
   try {
     const system_instruction = getAssistantSystemInstruction();
 
@@ -29,7 +34,7 @@ async function runAssistant(input: string, user: string) {
       },
     });
 
-    const frontendData = [];
+    const frontendData: AssistantBlockResponse[] = [];
     while (true) {
       const functionCalls =
         interaction?.steps?.filter((step) => step.type === "function_call") ||
@@ -39,8 +44,8 @@ async function runAssistant(input: string, user: string) {
         break;
       }
 
-      let functionResults = [];
-      for (let step of functionCalls) {
+      const functionResults = [];
+      for (const step of functionCalls) {
         const { name: stepName, id: stepId, arguments: args } = step;
         if (!isValidToolName(stepName)) {
           functionResults.push({
@@ -71,7 +76,7 @@ async function runAssistant(input: string, user: string) {
             continue;
           }
           const result = await func(validatedArgs.data);
-          if (!result.success) {
+          if (!("data" in result)) {
             functionResults.push({
               type: "function_result" as const,
               name: stepName,
@@ -86,13 +91,11 @@ async function runAssistant(input: string, user: string) {
               call_id: stepId,
               result,
             });
-            frontendData.push({
-              type:
-                stepName === "searchDocuments"
-                  ? "document_list"
-                  : "history_list",
-              content: result.data,
-            });
+            frontendData.push(
+              stepName === "searchDocuments"
+                ? { type: "document_list", data: result.data }
+                : { type: "history_list", data: result.data },
+            );
           }
         }
       }
@@ -111,7 +114,8 @@ async function runAssistant(input: string, user: string) {
       });
     }
     const jsonOutput = JSON.parse(interaction.output_text as string);
-    const validatedResponse = assistantResponseSchema.parse(jsonOutput);
+    const validatedResponse: AssistantResponse =
+      assistantResponseSchema.parse(jsonOutput);
 
     return {
       blocks: [

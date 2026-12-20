@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import type { DocumentRecord } from "@/features/documents/types";
+import type { DocumentRecord } from "@/features/documents/server/types";
 import { operationValues } from "@/types/operation";
 
 const documentSchema = new mongoose.Schema<DocumentRecord>(

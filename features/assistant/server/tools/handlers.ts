@@ -1,12 +1,13 @@
-import {
-  searchDocumentsArgsSchema,
-  searchHistoryArgsSchema,
-} from "@/features/assistant/server/schemas/toolArguments";
+import { searchArgsSchema } from "@/features/assistant/server/schemas";
 import type {
-  SearchDocumentsArgs,
-  SearchHistoryArgs,
-} from "@/features/assistant/types";
-import { QueryFilter } from "mongoose";
+  SearchArgs,
+  ToolResult,
+} from "@/features/assistant/server/types";
+import type { AssistantListItem } from "@/features/assistant/types";
+import type { DocumentRecord } from "@/features/documents/server/types";
+import type { HistoryRecord } from "@/features/history/server/types";
+import { formatDate } from "@/utils/formatDate";
+import type { QueryFilter } from "mongoose";
 import Document from "@/models/document.model";
 import History from "@/models/history.model";
 
@@ -19,9 +20,9 @@ async function searchDocuments({
   sortBy,
   sortOrder,
   limit,
-}: SearchDocumentsArgs) {
+}: SearchArgs): Promise<ToolResult<AssistantListItem[]>> {
   try {
-    const filter: QueryFilter<Document> = { user };
+    const filter: QueryFilter<DocumentRecord> = { user };
 
     if (query) {
       const escapedQuery = query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -38,10 +39,17 @@ async function searchDocuments({
       filter["createdAt"] = { ["$gte"]: fromDate, ["$lte"]: toDate };
     }
 
-    const data = await Document.find(filter)
+    const documents = await Document.find(filter)
       .sort({ [sortBy]: sortOrder })
       .limit(limit)
       .lean();
+    const data: AssistantListItem[] = documents.map((document) => ({
+      id: document._id.toString(),
+      title: document.title,
+      response: document.response,
+      operation: document.operation,
+      date: formatDate(document.createdAt),
+    }));
 
     return { success: true, length: data.length, data };
   } catch (error) {
@@ -62,9 +70,9 @@ async function searchHistory({
   sortBy,
   sortOrder,
   limit,
-}: SearchHistoryArgs) {
+}: SearchArgs): Promise<ToolResult<AssistantListItem[]>> {
   try {
-    const filter: QueryFilter<Document> = { user };
+    const filter: QueryFilter<HistoryRecord> = { user };
 
     if (query) {
       const escapedQuery = query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -85,10 +93,17 @@ async function searchHistory({
 
     console.log("filter", filter);
 
-    const data = await History.find(filter)
+    const history = await History.find(filter)
       .sort({ [sortBy]: sortOrder })
       .limit(limit)
       .lean();
+    const data: AssistantListItem[] = history.map((item) => ({
+      id: item._id.toString(),
+      title: item.title,
+      response: item.response,
+      operation: item.operation,
+      date: formatDate(item.createdAt, "time"),
+    }));
 
     return { success: true, length: data.length, data };
   } catch (error) {
@@ -104,9 +119,9 @@ async function searchHistory({
 const availableTools = {
   searchDocuments: {
     func: searchDocuments,
-    argsSchema: searchDocumentsArgsSchema,
+    argsSchema: searchArgsSchema,
   },
-  searchHistory: { func: searchHistory, argsSchema: searchHistoryArgsSchema },
+  searchHistory: { func: searchHistory, argsSchema: searchArgsSchema },
 };
 
 type ToolName = keyof typeof availableTools;

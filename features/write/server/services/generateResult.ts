@@ -4,8 +4,9 @@ import {
   outputSchema,
   responseJsonSchema,
 } from "@/features/write/server/schemas/generate.schema";
+import type { GenerateOutput } from "@/features/write/server/types";
 
-async function generateResult(input: string) {
+async function generateResult(input: string): Promise<GenerateOutput> {
   try {
     const interaction = await ai.interactions.create({
       model: "gemini-3.5-flash-lite",

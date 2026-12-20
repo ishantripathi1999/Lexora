@@ -4,7 +4,9 @@ import { headers } from "next/headers";
 import * as z from "zod";
 import runAssistant from "@/features/assistant/server/services/runAssistant";
 import { userMessageSchema } from "@/features/assistant/server/schemas";
+import type { UserMessageInput } from "@/features/assistant/server/types";
 import Message from "@/models/message.model";
+import dbConnect from "@/lib/mongodb";
 
 export async function POST(request: Request) {
   try {
@@ -18,8 +20,10 @@ export async function POST(request: Request) {
         { status: 401 },
       );
     }
+    await dbConnect();
     const body = await request.json();
-    const { conversationId, clientId, content } = userMessageSchema.parse(body);
+    const { conversationId, clientId, content }: UserMessageInput =
+      userMessageSchema.parse(body);
     const { id: user } = session.user;
 
     const data = await runAssistant(content, user);

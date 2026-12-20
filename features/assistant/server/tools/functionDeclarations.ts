@@ -1,3 +1,5 @@
+import { operationValues } from "@/types/operation";
+
 const searchDocumentsDeclaration = {
   type: "function",
   name: "searchDocuments",
@@ -15,13 +17,7 @@ const searchDocumentsDeclaration = {
         type: "array",
         items: {
           type: "string",
-          enum: [
-            "summarize",
-            "changeTone",
-            "generateEmail",
-            "improveWriting",
-            "translate",
-          ],
+        enum: operationValues,
         },
         description: "One or more operation types to filter documents by.",
       },
@@ -71,13 +67,7 @@ const searchHistoryDeclaration = {
         type: "array",
         items: {
           type: "string",
-          enum: [
-            "summarize",
-            "changeTone",
-            "generateEmail",
-            "improveWriting",
-            "translate",
-          ],
+        enum: operationValues,
         },
         description: "One or more operation types to filter history by.",
       },
