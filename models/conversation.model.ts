@@ -10,6 +10,10 @@ const conversationSchema = new mongoose.Schema<ConversationRecord>(
       type: String,
       default: "New Chat",
     },
+    lastInteractionId: {
+      type: String,
+      default: "",
+    },
   },
   { timestamps: true },
 );

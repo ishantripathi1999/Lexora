@@ -18,7 +18,8 @@ import type { AssistantBlockResponse } from "@/features/assistant/types";
 async function runAssistant(
   input: string,
   user: string,
-): Promise<{ blocks: AssistantBlockResponse[] }> {
+  lastInteractionId: string,
+): Promise<{ blocks: AssistantBlockResponse[]; lastInteractionId: string }> {
   try {
     const system_instruction = getAssistantSystemInstruction();
 
@@ -26,6 +27,7 @@ async function runAssistant(
       model: "gemini-3.5-flash-lite",
       system_instruction,
       input,
+      previous_interaction_id: lastInteractionId,
       tools: [searchDocumentsDeclaration, searchHistoryDeclaration],
       response_format: {
         type: "text",
@@ -35,6 +37,7 @@ async function runAssistant(
     });
 
     const frontendData: AssistantBlockResponse[] = [];
+    let finalMessageId = interaction?.id || "";
     while (true) {
       const functionCalls =
         interaction?.steps?.filter((step) => step.type === "function_call") ||
@@ -112,6 +115,7 @@ async function runAssistant(
         },
         previous_interaction_id: interaction.id,
       });
+      finalMessageId = interaction?.id || "";
     }
     const jsonOutput = JSON.parse(interaction.output_text as string);
     const validatedResponse: AssistantResponse =
@@ -129,6 +133,7 @@ async function runAssistant(
           content: validatedResponse.followUpMessage,
         },
       ],
+      lastInteractionId: finalMessageId,
     };
   } catch (error) {
     throw error;

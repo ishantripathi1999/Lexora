@@ -27,6 +27,7 @@ export type MessageRecord = {
 export interface ConversationRecord {
   user: Types.ObjectId;
   title: string;
+  lastInteractionId: string;
   createdAt: Date;
   updatedAt: Date;
 }

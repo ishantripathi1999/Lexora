@@ -7,6 +7,7 @@ import { userMessageSchema } from "@/features/assistant/server/schemas";
 import type { UserMessageInput } from "@/features/assistant/server/types";
 import Message from "@/models/message.model";
 import dbConnect from "@/lib/mongodb";
+import Conversation from "@/models/conversation.model";
 
 export async function POST(request: Request) {
   try {
@@ -26,14 +27,29 @@ export async function POST(request: Request) {
       userMessageSchema.parse(body);
     const { id: user } = session.user;
 
-    const data = await runAssistant(content, user);
+    const conversation = await Conversation.findById(conversationId).lean();
+
+    if (!conversation) {
+      return Response.json(
+        { success: false, message: "Conversation does not exist" },
+        { status: 404 },
+      );
+    }
+
+    const lastInteractionId = conversation.lastInteractionId;
+
+    const data = await runAssistant(content, user, lastInteractionId);
+
+    await Conversation.findByIdAndUpdate(conversationId, {
+      lastInteractionId: data.lastInteractionId,
+    });
 
     const inserted = await Message.insertMany(
       [
         { conversationId, role: "user", content, clientId },
         { conversationId, role: "assistant", content: data.blocks },
       ],
-      { ordered: true},
+      { ordered: true },
     );
 
     return NextResponse.json(
