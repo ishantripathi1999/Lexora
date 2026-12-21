@@ -1,5 +1,7 @@
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Bubble, BubbleContent } from "@/components/ui/bubble";
+import { Button } from "@/components/ui/button";
+import { CircleAlert, RotateCcw } from "lucide-react";
 import {
   Message,
   MessageAvatar,
@@ -9,7 +11,13 @@ import {
 import type { ChatMessageView } from "@/features/assistant/types";
 import DataList from "./DataList";
 
-export default function ChatMessage({ message }: { message: ChatMessageView }) {
+export default function ChatMessage({
+  message,
+  handleRetry,
+}: {
+  message: ChatMessageView;
+  handleRetry: () => void;
+}) {
   const isUser = message.role === "user";
 
   return (
@@ -61,9 +69,23 @@ export default function ChatMessage({ message }: { message: ChatMessageView }) {
           </BubbleContent>
         </Bubble>
         {message.status === "failed" && (
-          <MessageFooter>Failed. Retry</MessageFooter>
+          <MessageFooter className="gap-2 px-1 pt-1">
+            <span className="inline-flex items-center gap-1.5 text-destructive">
+              <CircleAlert className="size-3.5" />
+              Message not sent
+            </span>
+            <Button
+              type="button"
+              variant="ghost"
+              size="xs"
+              className="h-7 gap-1.5 px-2 text-foreground hover:bg-muted"
+              onClick={handleRetry}
+            >
+              <RotateCcw className="size-3.5" />
+              Retry
+            </Button>
+          </MessageFooter>
         )}
-        {message.status === "sent" && <MessageFooter>Sent</MessageFooter>}
       </MessageContent>
     </Message>
   );

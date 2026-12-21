@@ -99,6 +99,86 @@ export default function ChatBox({
     }
   }
 
+  async function handleRetry() {
+    const failedMessage = chatHistory.find((msg) => msg.status === "failed");
+
+    if (
+      !failedMessage ||
+      typeof failedMessage.content !== "string" ||
+      !failedMessage.clientId
+    ) {
+      return;
+    }
+
+    const { content, clientId } = failedMessage;
+
+    setChatHistory((prev) =>
+      prev.map((msg) =>
+        msg.status === "failed" ? { ...msg, status: "sending" } : msg,
+      ),
+    );
+    const requestBody = {
+      conversationId,
+      content,
+      clientId,
+    } satisfies UserMessageInput;
+
+    setIsMessageSending(true);
+    try {
+      const response = await fetch("/api/ai/assistant", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(requestBody),
+      });
+      if (!response.ok) {
+        throw new Error(`HTTP Error: ${response.status}`);
+      }
+      const jsonResponse = await response.json();
+      const { userMessage, assistantMessage } = jsonResponse.data;
+
+      setChatHistory((prev) =>
+        prev.map((msg) =>
+          msg.clientId === userMessage.clientId
+            ? {
+                id: userMessage._id.toString(),
+                conversationId: userMessage.conversationId,
+                role: userMessage.role,
+                content: userMessage.content,
+                clientId: userMessage.clientId,
+                status: "sent",
+                createdAt: userMessage.createdAt,
+              }
+            : msg,
+        ),
+      );
+      setChatHistory((prev) => [
+        ...prev,
+        {
+          id: assistantMessage._id.toString(),
+          conversationId: assistantMessage.conversationId,
+          role: assistantMessage.role,
+          content: assistantMessage.content,
+          createdAt: assistantMessage.createdAt,
+        },
+      ]);
+    } catch {
+      setChatHistory((prev) =>
+        prev.map((msg) =>
+          msg.clientId === clientId
+            ? {
+                ...msg,
+                status: "failed",
+              }
+            : msg,
+        ),
+      );
+    } finally {
+      setIsMessageSending(false);
+    }
+  }
+
   useEffect(() => {
     const container = messagesContainerRef.current;
 
@@ -114,14 +194,12 @@ export default function ChatBox({
         ref={messagesContainerRef}
       >
         <MessageGroup className="mx-auto w-full max-w-[900px] gap-7 px-4 py-6 sm:gap-8 sm:px-7 sm:py-8">
-          <Marker
-            variant="separator"
-            className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground/70"
-          >
-            <MarkerContent>Today</MarkerContent>
-          </Marker>
           {chatHistory.map((message) => (
-            <ChatMessage key={message.id} message={message} />
+            <ChatMessage
+              key={message.id}
+              message={message}
+              handleRetry={handleRetry}
+            />
           ))}
           {isMessageSending && <AssistantTypingIndicator />}
         </MessageGroup>
