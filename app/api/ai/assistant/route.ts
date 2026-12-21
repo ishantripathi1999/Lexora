@@ -33,7 +33,7 @@ export async function POST(request: Request) {
         { conversationId, role: "user", content, clientId },
         { conversationId, role: "assistant", content: data.blocks },
       ],
-      { ordered: true, lean: true },
+      { ordered: true},
     );
 
     return NextResponse.json(

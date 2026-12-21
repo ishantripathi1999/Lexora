@@ -1,8 +1,5 @@
 import { searchArgsSchema } from "@/features/assistant/server/schemas";
-import type {
-  SearchArgs,
-  ToolResult,
-} from "@/features/assistant/server/types";
+import type { SearchArgs, ToolResult } from "@/features/assistant/server/types";
 import type { AssistantListItem } from "@/features/assistant/types";
 import type { DocumentRecord } from "@/features/documents/server/types";
 import type { HistoryRecord } from "@/features/history/server/types";
@@ -53,7 +50,6 @@ async function searchDocuments({
 
     return { success: true, length: data.length, data };
   } catch (error) {
-    console.log(error);
     return {
       success: false,
       message: "Error occurred while finding documents",
@@ -91,8 +87,6 @@ async function searchHistory({
       filter["createdAt"] = { ["$gte"]: fromDate, ["$lte"]: toDate };
     }
 
-    console.log("filter", filter);
-
     const history = await History.find(filter)
       .sort({ [sortBy]: sortOrder })
       .limit(limit)
@@ -107,8 +101,6 @@ async function searchHistory({
 
     return { success: true, length: data.length, data };
   } catch (error) {
-    console.log(error);
-
     return {
       success: false,
       message: "Error occurred while finding history",

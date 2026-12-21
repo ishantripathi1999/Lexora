@@ -20,13 +20,13 @@ export default async function AssistantPage() {
   await dbConnect();
 
   const conversations = await Conversation.find({ user }).lean();
+
   const conversation = conversations[0]
     ? conversations[0]
     : (await Conversation.create({ user })).toObject();
   const conversationId = conversation._id.toString();
 
   const messages = await Message.find({ conversationId }).lean();
-  console.log("messages", messages);
 
   const messagesData: MessageResponse[] = messages.map((msg) => ({
     id: msg._id.toString(),

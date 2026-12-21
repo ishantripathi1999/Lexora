@@ -131,8 +131,6 @@ async function runAssistant(
       ],
     };
   } catch (error) {
-    console.log(error);
-
     throw error;
   }
 }

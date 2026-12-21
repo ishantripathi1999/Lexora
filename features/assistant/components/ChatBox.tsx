@@ -6,7 +6,7 @@ import { Marker, MarkerContent } from "@/components/ui/marker";
 import { MessageGroup } from "@/components/ui/message";
 import { Textarea } from "@/components/ui/textarea";
 import ChatMessage from "@/features/assistant/components/ChatMessage";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { v4 as uuidv4 } from "uuid";
 import type { ChatBoxProps, UserMessageInput } from "../types";
 import type { ChatMessageView } from "@/features/assistant/types";
@@ -19,10 +19,11 @@ export default function ChatBox({
   const [chatHistory, setChatHistory] =
     useState<ChatMessageView[]>(messagesData);
   const [isMessageSending, setIsMessageSending] = useState<boolean>(false);
+  const messagesContainerRef = useRef<HTMLDivElement>(null);
 
   async function handleSendMessage() {
     const clientId = uuidv4();
-
+    setMessage("");
     setChatHistory((prev) => [
       ...prev,
       {
@@ -55,9 +56,6 @@ export default function ChatBox({
       }
       const jsonResponse = await response.json();
       const { userMessage, assistantMessage } = jsonResponse.data;
-      console.log("userMessage", userMessage);
-      console.log("assistantMessage", assistantMessage);
-      console.log(chatHistory);
 
       setChatHistory((prev) =>
         prev.map((msg) =>
@@ -97,13 +95,23 @@ export default function ChatBox({
       );
     } finally {
       setIsMessageSending(false);
-      setMessage("");
     }
   }
 
+  useEffect(() => {
+    const container = messagesContainerRef.current;
+
+    if (container) {
+      container.scrollTop = container.scrollHeight;
+    }
+  }, [chatHistory]);
+
   return (
     <>
-      <div className="min-h-0 flex-1 overflow-y-auto">
+      <div
+        className="min-h-0 flex-1 overflow-y-auto"
+        ref={messagesContainerRef}
+      >
         <MessageGroup className="mx-auto w-full max-w-[900px] gap-7 px-4 py-6 sm:gap-8 sm:px-7 sm:py-8">
           <Marker
             variant="separator"
@@ -126,6 +134,13 @@ export default function ChatBox({
               className="min-h-[78px] resize-none rounded-2xl border-0 bg-input px-4 py-3 pb-12 text-[15px] leading-relaxed shadow-inner shadow-black/15 placeholder:text-muted-foreground/80 focus-visible:ring-2 focus-visible:ring-primary/20 md:text-[15px]"
               value={message}
               onChange={(e) => setMessage(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  handleSendMessage();
+                }
+                return;
+              }}
             />
             <Button
               size="icon-sm"
