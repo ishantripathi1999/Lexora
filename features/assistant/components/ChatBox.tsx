@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Marker, MarkerContent } from "@/components/ui/marker";
 import { MessageGroup } from "@/components/ui/message";
 import { Textarea } from "@/components/ui/textarea";
+import AssistantTypingIndicator from "@/features/assistant/components/AssistantTypingIndicator";
 import ChatMessage from "@/features/assistant/components/ChatMessage";
 import { useEffect, useState, useRef } from "react";
 import { v4 as uuidv4 } from "uuid";
@@ -122,6 +123,7 @@ export default function ChatBox({
           {chatHistory.map((message) => (
             <ChatMessage key={message.id} message={message} />
           ))}
+          {isMessageSending && <AssistantTypingIndicator />}
         </MessageGroup>
       </div>
 

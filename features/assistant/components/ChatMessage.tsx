@@ -60,9 +60,6 @@ export default function ChatMessage({ message }: { message: ChatMessageView }) {
             )}
           </BubbleContent>
         </Bubble>
-        {message.status === "sending" && (
-          <MessageFooter>Sending...</MessageFooter>
-        )}
         {message.status === "failed" && (
           <MessageFooter>Failed. Retry</MessageFooter>
         )}
