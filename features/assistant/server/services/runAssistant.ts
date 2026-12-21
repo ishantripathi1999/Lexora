@@ -15,6 +15,8 @@ import {
 import type { AssistantResponse } from "@/features/assistant/server/types";
 import type { AssistantBlockResponse } from "@/features/assistant/types";
 
+const MAX_TOOL_CALL_ROUNDS = 5;
+
 async function runAssistant(
   input: string,
   user: string,
@@ -38,6 +40,7 @@ async function runAssistant(
 
     const frontendData: AssistantBlockResponse[] = [];
     let finalMessageId = interaction?.id || "";
+    let toolCallRounds = 0;
     while (true) {
       const functionCalls =
         interaction?.steps?.filter((step) => step.type === "function_call") ||
@@ -46,6 +49,13 @@ async function runAssistant(
       if (!functionCalls.length) {
         break;
       }
+
+      if (toolCallRounds >= MAX_TOOL_CALL_ROUNDS) {
+        throw new Error(
+          `Assistant exceeded the maximum of ${MAX_TOOL_CALL_ROUNDS} tool-call rounds.`,
+        );
+      }
+      toolCallRounds += 1;
 
       const functionResults = [];
       for (const step of functionCalls) {
@@ -79,6 +89,10 @@ async function runAssistant(
             continue;
           }
           const result = await func(validatedArgs.data);
+          console.log("TOOL RESULT:", {
+            name: stepName,
+            result,
+          });
           if (!("data" in result)) {
             functionResults.push({
               type: "function_result" as const,
@@ -114,6 +128,10 @@ async function runAssistant(
           schema: assistantResponseJsonSchema,
         },
         previous_interaction_id: interaction.id,
+      });
+      console.log("GEMINI OUTPUT:", {
+        outputText: interaction.output_text,
+        steps: interaction.steps,
       });
       finalMessageId = interaction?.id || "";
     }

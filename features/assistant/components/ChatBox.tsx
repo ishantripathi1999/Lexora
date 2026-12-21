@@ -11,6 +11,7 @@ import { useEffect, useState, useRef } from "react";
 import { v4 as uuidv4 } from "uuid";
 import type { ChatBoxProps, UserMessageInput } from "../types";
 import type { ChatMessageView } from "@/features/assistant/types";
+import NoChatHistory from "./NoChatHistory";
 
 export default function ChatBox({
   conversationId,
@@ -193,16 +194,20 @@ export default function ChatBox({
         className="min-h-0 flex-1 overflow-y-auto"
         ref={messagesContainerRef}
       >
-        <MessageGroup className="mx-auto w-full max-w-[900px] gap-7 px-4 py-6 sm:gap-8 sm:px-7 sm:py-8">
-          {chatHistory.map((message) => (
-            <ChatMessage
-              key={message.id}
-              message={message}
-              handleRetry={handleRetry}
-            />
-          ))}
-          {isMessageSending && <AssistantTypingIndicator />}
-        </MessageGroup>
+        {chatHistory.length === 0 ? (
+          <NoChatHistory />
+        ) : (
+          <MessageGroup className="mx-auto w-full max-w-[900px] gap-7 px-4 py-6 sm:gap-8 sm:px-7 sm:py-8">
+            {chatHistory.map((message) => (
+              <ChatMessage
+                key={message.id}
+                message={message}
+                handleRetry={handleRetry}
+              />
+            ))}
+            {isMessageSending && <AssistantTypingIndicator />}
+          </MessageGroup>
+        )}
       </div>
 
       <footer className="border-t border-border/70 bg-background/65 px-3 pb-3 pt-3 backdrop-blur-xl sm:px-6 sm:pb-4 sm:pt-4">
