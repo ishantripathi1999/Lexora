@@ -24,6 +24,9 @@ export default function ChatBox({
   const messagesContainerRef = useRef<HTMLDivElement>(null);
 
   async function handleSendMessage() {
+    if (!message.trim().length) {
+      return;
+    }
     const clientId = uuidv4();
     setMessage("");
     setChatHistory((prev) => [
@@ -222,6 +225,9 @@ export default function ChatBox({
               onKeyDown={(e) => {
                 if (e.key === "Enter") {
                   e.preventDefault();
+                  if (isMessageSending || !message.trim().length) {
+                    return;
+                  }
                   handleSendMessage();
                 }
                 return;
@@ -231,7 +237,7 @@ export default function ChatBox({
               size="icon-sm"
               aria-label="Send message"
               className="absolute bottom-2 right-2 size-9 rounded-xl"
-              disabled={isMessageSending || !message.length}
+              disabled={isMessageSending || !message.trim().length}
               onClick={handleSendMessage}
             >
               <Send className="size-4" />

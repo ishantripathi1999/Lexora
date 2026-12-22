@@ -32,8 +32,17 @@ async function searchDocuments({
     if (operation) {
       filter["operation"] = { ["$in"]: operation };
     }
-    if (fromDate && toDate) {
-      filter["createdAt"] = { ["$gte"]: fromDate, ["$lte"]: toDate };
+    
+    if (fromDate || toDate) {
+      filter["createdAt"] = {};
+
+      if (fromDate) {
+        filter["createdAt"]["$gte"] = fromDate;
+      }
+
+      if (toDate) {
+        filter["createdAt"]["$lte"] = toDate;
+      }
     }
 
     const documents = await Document.find(filter)
@@ -82,9 +91,16 @@ async function searchHistory({
     if (operation) {
       filter["operation"] = { ["$in"]: operation };
     }
+    if (fromDate || toDate) {
+      filter["createdAt"] = {};
 
-    if (fromDate && toDate) {
-      filter["createdAt"] = { ["$gte"]: fromDate, ["$lte"]: toDate };
+      if (fromDate) {
+        filter["createdAt"]["$gte"] = fromDate;
+      }
+
+      if (toDate) {
+        filter["createdAt"]["$lte"] = toDate;
+      }
     }
 
     const history = await History.find(filter)

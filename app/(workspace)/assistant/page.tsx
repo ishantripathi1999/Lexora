@@ -26,7 +26,9 @@ export default async function AssistantPage() {
     : (await Conversation.create({ user })).toObject();
   const conversationId = conversation._id.toString();
 
-  const messages = await Message.find({ conversationId }).lean();
+  const messages = await Message.find({ conversationId })
+    .sort({ createdAt: 1, _id: 1 })
+    .lean();
 
   const messagesData: MessageResponse[] = messages.map((msg) => ({
     id: msg._id.toString(),

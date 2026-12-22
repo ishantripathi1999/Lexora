@@ -18,11 +18,18 @@ const messageSchema = new mongoose.Schema<MessageRecord>(
     },
     clientId: {
       type: String,
+      required: true,
     },
   },
   { timestamps: true },
 );
 
+messageSchema.index(
+  { conversationId: 1, clientId: 1, role: 1 },
+  {
+    unique: true,
+  },
+);
 const Message =
   (mongoose.models.Message as mongoose.Model<MessageRecord> | undefined) ??
   mongoose.model<MessageRecord>("Message", messageSchema);

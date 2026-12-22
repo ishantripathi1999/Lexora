@@ -36,7 +36,7 @@ export default function DataList({ type, items }: DataListProps) {
           </div>
 
           <Link
-            href={`/documents/${item.id}`}
+            href={isDocumentList ? `/documents/${item.id}` : `/history`}
             aria-label={`Open ${item.title}`}
             className="grid size-8 shrink-0 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-primary"
           >

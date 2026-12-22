@@ -57,7 +57,7 @@ async function runAssistant(
       }
       toolCallRounds += 1;
 
-      console.log("round: ", toolCallRounds);
+      console.log("functionCalls", functionCalls);
 
       const functionResults = [];
       for (const step of functionCalls) {

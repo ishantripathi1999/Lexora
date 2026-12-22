@@ -27,7 +27,10 @@ export async function POST(request: Request) {
       userMessageSchema.parse(body);
     const { id: user } = session.user;
 
-    const conversation = await Conversation.findById(conversationId).lean();
+    const conversation = await Conversation.findOne({
+      user,
+      _id: conversationId,
+    }).lean();
 
     if (!conversation) {
       return Response.json(
@@ -38,19 +41,44 @@ export async function POST(request: Request) {
 
     const lastInteractionId = conversation.lastInteractionId;
 
-    const data = await runAssistant(content, user, lastInteractionId);
+    const existingUserMessage = await Message.findOne({
+      role: "user",
+      conversationId,
+      clientId,
+    }).lean();
+    if (existingUserMessage) {
+      const existingAssistantMessage = await Message.findOne({
+        role: "assistant",
+        conversationId,
+        clientId,
+      }).lean();
+      if (existingAssistantMessage) {
+        return NextResponse.json(
+          {
+            success: true,
+            data: {
+              userMessage: existingUserMessage,
+              assistantMessage: existingAssistantMessage,
+            },
+          },
+          { status: 201 },
+        );
+      }
+    }
 
-    await Conversation.findByIdAndUpdate(conversationId, {
-      lastInteractionId: data.lastInteractionId,
-    });
+    const data = await runAssistant(content, user, lastInteractionId);
 
     const inserted = await Message.insertMany(
       [
         { conversationId, role: "user", content, clientId },
-        { conversationId, role: "assistant", content: data.blocks },
+        { conversationId, role: "assistant", content: data.blocks, clientId },
       ],
       { ordered: true },
     );
+
+    await Conversation.findByIdAndUpdate(conversationId, {
+      lastInteractionId: data.lastInteractionId,
+    });
 
     return NextResponse.json(
       {
@@ -61,7 +89,6 @@ export async function POST(request: Request) {
     );
   } catch (error) {
     console.log(error);
-
     if (error instanceof z.ZodError) {
       return NextResponse.json(
         {
@@ -71,7 +98,7 @@ export async function POST(request: Request) {
         { status: 400 },
       );
     }
-    
+
     return NextResponse.json(
       {
         success: false,

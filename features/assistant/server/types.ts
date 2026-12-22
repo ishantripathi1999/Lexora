@@ -19,7 +19,7 @@ export type MessageRecord = {
   conversationId: Types.ObjectId;
   role: "user" | "assistant";
   content: string | AssistantBlockResponse[];
-  clientId?: string;
+  clientId: string;
   createdAt: Date;
   updatedAt: Date;
 };
