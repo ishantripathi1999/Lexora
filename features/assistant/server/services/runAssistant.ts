@@ -29,7 +29,7 @@ async function runAssistant(
       model: "gemini-3.5-flash-lite",
       system_instruction,
       input,
-      previous_interaction_id: lastInteractionId,
+      // previous_interaction_id: lastInteractionId,
       tools: [searchDocumentsDeclaration, searchHistoryDeclaration],
       response_format: {
         type: "text",
@@ -56,6 +56,8 @@ async function runAssistant(
         );
       }
       toolCallRounds += 1;
+
+      console.log("round: ", toolCallRounds);
 
       const functionResults = [];
       for (const step of functionCalls) {
@@ -89,10 +91,6 @@ async function runAssistant(
             continue;
           }
           const result = await func(validatedArgs.data);
-          console.log("TOOL RESULT:", {
-            name: stepName,
-            result,
-          });
           if (!("data" in result)) {
             functionResults.push({
               type: "function_result" as const,
@@ -129,10 +127,6 @@ async function runAssistant(
         },
         previous_interaction_id: interaction.id,
       });
-      console.log("GEMINI OUTPUT:", {
-        outputText: interaction.output_text,
-        steps: interaction.steps,
-      });
       finalMessageId = interaction?.id || "";
     }
     const jsonOutput = JSON.parse(interaction.output_text as string);
@@ -146,10 +140,10 @@ async function runAssistant(
           content: validatedResponse.message,
         },
         ...frontendData,
-        {
-          type: "text",
-          content: validatedResponse.followUpMessage,
-        },
+        // {
+        //   type: "text",
+        //   content: validatedResponse.followUpMessage,
+        // },
       ],
       lastInteractionId: finalMessageId,
     };

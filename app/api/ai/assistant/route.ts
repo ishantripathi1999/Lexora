@@ -60,6 +60,8 @@ export async function POST(request: Request) {
       { status: 201 },
     );
   } catch (error) {
+    console.log(error);
+
     if (error instanceof z.ZodError) {
       return NextResponse.json(
         {
@@ -69,6 +71,7 @@ export async function POST(request: Request) {
         { status: 400 },
       );
     }
+    
     return NextResponse.json(
       {
         success: false,
