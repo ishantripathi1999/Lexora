@@ -13,10 +13,7 @@ import type { ChatBoxProps, UserMessageInput } from "../types";
 import type { ChatMessageView } from "@/features/assistant/types";
 import NoChatHistory from "./NoChatHistory";
 
-export default function ChatBox({
-  conversationId,
-  messagesData,
-}: ChatBoxProps) {
+export default function ChatBox({ conversationId, messagesData, userInitial }: ChatBoxProps) {
   const [message, setMessage] = useState<string>("");
   const [chatHistory, setChatHistory] =
     useState<ChatMessageView[]>(messagesData);
@@ -206,6 +203,7 @@ export default function ChatBox({
                 key={message.id}
                 message={message}
                 handleRetry={handleRetry}
+                userInitial={userInitial}
               />
             ))}
             {isMessageSending && <AssistantTypingIndicator />}

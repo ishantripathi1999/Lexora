@@ -14,9 +14,11 @@ import DataList from "./DataList";
 export default function ChatMessage({
   message,
   handleRetry,
+  userInitial,
 }: {
   message: ChatMessageView;
   handleRetry: () => void;
+  userInitial: string;
 }) {
   const isUser = message.role === "user";
 
@@ -28,7 +30,7 @@ export default function ChatMessage({
       <MessageAvatar>
         <Avatar>
           <AvatarFallback className={!isUser ? "text-primary" : undefined}>
-            {isUser ? "ME" : "✦"}
+            {isUser ? userInitial : "✦"}
           </AvatarFallback>
         </Avatar>
       </MessageAvatar>

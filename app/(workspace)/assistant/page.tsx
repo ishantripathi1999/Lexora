@@ -19,6 +19,9 @@ export default async function AssistantPage() {
 
   await dbConnect();
 
+  const userInitial =
+    session?.user?.name?.trim().charAt(0).toUpperCase() ?? "!";
+
   const conversations = await Conversation.find({ user }).lean();
 
   const conversation = conversations[0]
@@ -54,7 +57,11 @@ export default async function AssistantPage() {
             </div>
           </div>
         </header>
-        <ChatBox conversationId={conversationId} messagesData={messagesData} />
+        <ChatBox
+          conversationId={conversationId}
+          messagesData={messagesData}
+          userInitial={userInitial}
+        />
       </section>
     </main>
   );

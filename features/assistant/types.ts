@@ -35,4 +35,5 @@ export interface UserMessageInput {
 export interface ChatBoxProps {
   conversationId: string;
   messagesData: MessageResponse[];
+  userInitial: string;
 }
