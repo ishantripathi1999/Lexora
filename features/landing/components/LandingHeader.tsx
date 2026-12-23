@@ -23,6 +23,9 @@ export default function LandingHeader() {
         <Link className="text-sm text-muted-foreground transition-colors hover:text-foreground" href="#features">
           Features
         </Link>
+        <Link className="text-sm text-muted-foreground transition-colors hover:text-foreground" href="#ai-assistant">
+          AI Assistant
+        </Link>
         <Link className="text-sm text-muted-foreground transition-colors hover:text-foreground" href="#how-it-works">
           How it works
         </Link>

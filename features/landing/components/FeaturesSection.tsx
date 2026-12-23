@@ -73,6 +73,7 @@ export default function FeaturesSection() {
             </Card>
           ))}
         </div>
+
       </div>
     </section>
   );

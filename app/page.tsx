@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import LandingHeader from "@/features/landing/components/LandingHeader";
 import HeroSection from "@/features/landing/components/HeroSection";
 import FeaturesSection from "@/features/landing/components/FeaturesSection";
+import AssistantFeatureSection from "@/features/landing/components/AssistantFeatureSection";
 import HowItWorksSection from "@/features/landing/components/HowItWorksSection";
 import LandingCallToAction from "@/features/landing/components/LandingCallToAction";
 import LandingFooter from "@/features/landing/components/LandingFooter";
@@ -19,6 +20,7 @@ export default function LandingPage() {
       <main>
         <HeroSection />
         <FeaturesSection />
+        <AssistantFeatureSection />
         <HowItWorksSection />
         <LandingCallToAction />
       </main>
