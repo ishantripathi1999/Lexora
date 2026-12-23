@@ -118,8 +118,27 @@ const getDocumentDetailsDeclaration = {
   },
 } as const;
 
+const getHistoryDetailsDeclaration = {
+  type: "function",
+  name: "getHistoryDetails",
+  description:
+    "Retrieve the complete original input and generated response for one specific History record. Use this when the user asks to view or read a particular past AI operation.",
+  parameters: {
+    type: "object",
+    properties: {
+      id: {
+        type: "string",
+        description:
+          "The exact History ID obtained from previous search results or conversation context.",
+      },
+    },
+    required: ["id"],
+  },
+} as const;
+
 export {
   searchDocumentsDeclaration,
   searchHistoryDeclaration,
   getDocumentDetailsDeclaration,
+  getHistoryDetailsDeclaration,
 };

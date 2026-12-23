@@ -11,6 +11,7 @@ import {
 import type { ChatMessageView } from "@/features/assistant/types";
 import DataList from "./DataList";
 import DocumentDetails from "./DocumentDetails";
+import HistoryDetails from "./HistoryDetails";
 
 export default function ChatMessage({
   message,
@@ -76,6 +77,20 @@ export default function ChatMessage({
                       updatedAt={block.data.updatedAt}
                       operation={block.data.operation}
                       content={block.data.response}
+                    />
+                  );
+                }
+
+                if (block.type === "history_details") {
+                  return (
+                    <HistoryDetails
+                      key={`history-${block.data.id}-${index}`}
+                      id={block.data.id}
+                      title={block.data.title}
+                      original={block.data.original}
+                      response={block.data.response}
+                      operation={block.data.operation}
+                      createdAt={block.data.createdAt}
                     />
                   );
                 }

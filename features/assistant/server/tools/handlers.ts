@@ -1,10 +1,12 @@
 import {
   documentArgsSchema,
+  historyArgsSchema,
   searchArgsSchema,
 } from "@/features/assistant/server/schemas";
 import type { SearchArgs, ToolResult } from "@/features/assistant/server/types";
 import type { AssistantListItem } from "@/features/assistant/types";
 import type { AssistantDocumentDetails } from "@/features/assistant/types";
+import type { AssistantHistoryDetails } from "@/features/assistant/types";
 import type { DocumentRecord } from "@/features/documents/server/types";
 import type { HistoryRecord } from "@/features/history/server/types";
 import { formatDate } from "@/utils/formatDate";
@@ -157,6 +159,30 @@ async function getDocumentDetails({ user, id }: { id: string; user: string }): P
   }
 }
 
+async function getHistoryDetails({ user, id }: { id: string; user: string }): Promise<ToolResult<AssistantHistoryDetails>> {
+  try {
+    const history = await History.findOne({ _id: id, user });
+    if (!history) {
+      return { success: false, message: "History record not found" };
+    }
+
+    return {
+      success: true,
+      length: 1,
+      data: {
+        id: history._id.toString(),
+        title: history.title,
+        original: history.original,
+        response: history.response,
+        operation: history.operation,
+        createdAt: history.createdAt.toISOString(),
+      },
+    };
+  } catch {
+    return { success: false, message: "Error occurred while finding history" };
+  }
+}
+
 const availableTools = {
   searchDocuments: {
     func: searchDocuments,
@@ -167,12 +193,17 @@ const availableTools = {
     func: getDocumentDetails,
     argsSchema: documentArgsSchema,
   },
+  getHistoryDetails: {
+    func: getHistoryDetails,
+    argsSchema: historyArgsSchema,
+  },
 };
 
 type ToolName = keyof typeof availableTools;
 type ToolRunResult =
   | { success: true; name: "searchDocuments" | "searchHistory"; data: AssistantListItem[] }
   | { success: true; name: "getDocumentDetails"; data: AssistantDocumentDetails }
+  | { success: true; name: "getHistoryDetails"; data: AssistantHistoryDetails }
   | { success: false; message: string };
 
 async function runTool(
@@ -195,6 +226,9 @@ async function runTool(
 
   if (name === "getDocumentDetails") {
     return { success: true, name, data: result.data as AssistantDocumentDetails };
+  }
+  if (name === "getHistoryDetails") {
+    return { success: true, name, data: result.data as AssistantHistoryDetails };
   }
   return { success: true, name, data: result.data as AssistantListItem[] };
 }

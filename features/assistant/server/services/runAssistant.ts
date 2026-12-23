@@ -4,6 +4,7 @@ import {
   searchDocumentsDeclaration,
   searchHistoryDeclaration,
   getDocumentDetailsDeclaration,
+  getHistoryDetailsDeclaration,
 } from "@/features/assistant/server/tools/functionDeclarations";
 import { getAssistantSystemInstruction } from "@/features/assistant/server/prompts/systemInstruction";
 import {
@@ -32,6 +33,7 @@ async function runAssistant(
         searchDocumentsDeclaration,
         searchHistoryDeclaration,
         getDocumentDetailsDeclaration,
+        getHistoryDetailsDeclaration,
       ],
       response_format: {
         type: "text",
@@ -85,6 +87,8 @@ async function runAssistant(
           frontendData.push({ type: "history_list", data: result.data });
         } else if (result.name === "getDocumentDetails") {
           frontendData.push({ type: "document_details", data: result.data });
+        } else if (result.name === "getHistoryDetails") {
+          frontendData.push({ type: "history_details", data: result.data });
         }
       }
 
@@ -96,6 +100,7 @@ async function runAssistant(
           searchDocumentsDeclaration,
           searchHistoryDeclaration,
           getDocumentDetailsDeclaration,
+          getHistoryDetailsDeclaration,
         ],
         response_format: {
           type: "text",

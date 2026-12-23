@@ -15,11 +15,21 @@ export type AssistantDocumentDetails = {
   updatedAt: string;
 };
 
+export type AssistantHistoryDetails = {
+  id: string;
+  title: string;
+  original: string;
+  response: string;
+  operation: HistoryItem["operation"];
+  createdAt: string;
+};
+
 export type AssistantBlockResponse =
   | { type: "text"; content: string }
   | { type: "document_list"; data: AssistantListItem[] }
   | { type: "history_list"; data: AssistantListItem[] }
-  | { type: "document_details"; data: AssistantDocumentDetails };
+  | { type: "document_details"; data: AssistantDocumentDetails }
+  | { type: "history_details"; data: AssistantHistoryDetails };
 
 export type MessageResponse = {
   id: string;
