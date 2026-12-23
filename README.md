@@ -13,7 +13,7 @@ I built this project to learn how AI features fit into a full-stack app, from va
 - **Translate:** translate between English, Hindi, Spanish, and French.
 - **Documents:** save generated results, search and filter documents, edit them, and delete them.
 - **History:** review past AI requests, compare the original text with the result, copy either side, and save a result as a document.
-- **AI Assistant:** ask for saved documents or past AI operations using natural language. It can search documents and History by keywords, operation type, and date range, then show matching results in the conversation with links to open them.
+- **AI Assistant:** ask for saved documents or past AI operations using natural language. It can search documents and History by keywords, operation type, and date range, show matching results in the conversation, and retrieve the full content of a specific document or history record.
 - **Accounts:** sign up with email and password or Google, verify an email address, reset or change a password, and request account deletion.
 - **Appearance:** choose dark, light, or system theme.
 
