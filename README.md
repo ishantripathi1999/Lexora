@@ -1,6 +1,6 @@
 # Lexora
 
-Lexora is an AI writing assistant I built to help with common writing tasks. It can summarize text, improve writing, change tone, draft emails, and translate text. Users can save results as documents and come back to their previous work in History.
+Lexora is an AI writing assistant I built to help with common writing tasks. It can summarize text, improve writing, change tone, draft emails, and translate text. The AI Assistant also lets users find saved documents and past AI operations by asking in natural language. Users can save results as documents and come back to their previous work in History.
 
 I built this project to learn how AI features fit into a full-stack app, from validating a request to saving the result for a signed-in user.
 
@@ -13,6 +13,7 @@ I built this project to learn how AI features fit into a full-stack app, from va
 - **Translate:** translate between English, Hindi, Spanish, and French.
 - **Documents:** save generated results, search and filter documents, edit them, and delete them.
 - **History:** review past AI requests, compare the original text with the result, copy either side, and save a result as a document.
+- **AI Assistant:** ask for saved documents or past AI operations using natural language. It can search documents and History by keywords, operation type, and date range, then show matching results in the conversation with links to open them.
 - **Accounts:** sign up with email and password or Google, verify an email address, reset or change a password, and request account deletion.
 - **Appearance:** choose dark, light, or system theme.
 
@@ -27,7 +28,7 @@ I built this project to learn how AI features fit into a full-stack app, from va
 
 ## How it works
 
-1. A signed-in user chooses a writing tool and enters text and options.
+1. A signed-in user chooses a writing tool and enters text and options, or asks the AI Assistant to find saved documents or past operations.
 2. The app sends the request to `/api/ai/generate`.
 3. The API checks the session and validates the input with a Zod schema specific to the selected operation.
 4. The server sends the validated request to Gemini and checks the returned title and text.

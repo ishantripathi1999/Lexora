@@ -9,10 +9,7 @@ import { Search } from "lucide-react";
 import NoHistory from "@/features/history/components/NoHistory";
 import NoMatchingHistory from "@/features/history/components/NoMatchingHistory";
 import { useState, useMemo } from "react";
-import type {
-  HistoryClientProps,
-  HistoryItem,
-} from "@/features/history/types";
+import type { HistoryClientProps, HistoryItem } from "@/features/history/types";
 import { Operation } from "@/types/operation";
 
 const operations: { label: string; value: Operation | "all" }[] = [
@@ -37,16 +34,13 @@ function applyFilters(
   );
 }
 
-export default function HistoryClient({ history }: HistoryClientProps) {
-  const [isDialogOpen, setIsDialogOpen] = useState<boolean>(false);
-  const [dialogData, setDialogData] = useState<HistoryItem>({
-    id: "",
-    title: "",
-    operation: "summarize",
-    date: "",
-    original: "",
-    response: "",
-  });
+export default function HistoryClient({
+  history,
+  openHistoryData,
+  openHistory,
+}: HistoryClientProps) {
+  const [isDialogOpen, setIsDialogOpen] = useState<boolean>(openHistory);
+  const [dialogData, setDialogData] = useState<HistoryItem>(openHistoryData);
   const [searchValue, setSearchValue] = useState("");
   const [filterValue, setFilterValue] = useState<Operation | "all">("all");
 
@@ -54,6 +48,7 @@ export default function HistoryClient({ history }: HistoryClientProps) {
     () => applyFilters(history, searchValue, filterValue),
     [history, searchValue, filterValue],
   );
+
   return (
     <>
       <div className="flex flex-wrap items-center gap-2">

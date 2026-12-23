@@ -23,6 +23,8 @@ export interface HistoryDetailDialogProps {
 
 export interface HistoryClientProps {
   history: HistoryItem[];
+  openHistoryData: HistoryItem;
+  openHistory: boolean;
 }
 
 export interface HistoryDetailCardProps {

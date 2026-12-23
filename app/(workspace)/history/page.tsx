@@ -5,8 +5,13 @@ import History from "@/models/history.model";
 import HistoryClient from "@/features/history/components/HistoryClient";
 import { formatDate } from "@/utils/formatDate";
 import { redirect } from "next/navigation";
+import type { HistoryItem } from "@/features/history/types";
 
-export default async function HistoryPage() {
+export default async function HistoryPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ openHistoryId: string | undefined }>;
+}) {
   await connection();
   const session = await getSession();
   const user = session?.user?.id;
@@ -14,6 +19,10 @@ export default async function HistoryPage() {
   if (!user) {
     redirect("/signin");
   }
+
+  const resolvedParams = await searchParams;
+
+  const openHistoryId = resolvedParams.openHistoryId || "";
 
   await dbConnect();
   const history = await History.find({ user }).sort({ createdAt: -1 }).lean();
@@ -27,6 +36,20 @@ export default async function HistoryPage() {
     date: formatDate(item.createdAt, "time"),
   }));
 
+  let openHistoryData = historyData.find((his) => his.id === openHistoryId);
+  let openHistory = true;
+  if (!openHistoryData) {
+    openHistoryData = {
+      id: "",
+      title: "",
+      operation: "summarize",
+      date: "",
+      original: "",
+      response: "",
+    };
+    openHistory = false;
+  }
+
   return (
     <div className="w-full px-5 pb-[72px] pt-[37px] sm:px-8 lg:px-[42px]">
       <header className="mb-7">
@@ -38,7 +61,12 @@ export default async function HistoryPage() {
           A record of the ideas you have worked through.
         </p>
       </header>
-      <HistoryClient history={historyData} />
+      <HistoryClient
+        key={openHistoryId}
+        history={historyData}
+        openHistoryData={openHistoryData}
+        openHistory={openHistory}
+      />
     </div>
   );
 }
