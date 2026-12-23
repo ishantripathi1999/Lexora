@@ -1,6 +1,10 @@
-import { searchArgsSchema } from "@/features/assistant/server/schemas";
+import {
+  documentArgsSchema,
+  searchArgsSchema,
+} from "@/features/assistant/server/schemas";
 import type { SearchArgs, ToolResult } from "@/features/assistant/server/types";
 import type { AssistantListItem } from "@/features/assistant/types";
+import type { AssistantDocumentDetails } from "@/features/assistant/types";
 import type { DocumentRecord } from "@/features/documents/server/types";
 import type { HistoryRecord } from "@/features/history/server/types";
 import { formatDate } from "@/utils/formatDate";
@@ -32,7 +36,7 @@ async function searchDocuments({
     if (operation) {
       filter["operation"] = { ["$in"]: operation };
     }
-    
+
     if (fromDate || toDate) {
       filter["createdAt"] = {};
 
@@ -124,18 +128,79 @@ async function searchHistory({
   }
 }
 
+async function getDocumentDetails({ user, id }: { id: string; user: string }): Promise<ToolResult<AssistantDocumentDetails>> {
+  try {
+    const document = await Document.findOne({ _id: id, user });
+
+    if (!document) {
+      return {
+        success: false,
+        message: "Document not found",
+      };
+    }
+
+    const data = {
+      id: document._id.toString(),
+      title: document.title,
+      response: document.response,
+      operation: document.operation,
+      createdAt: document.createdAt.toISOString(),
+      updatedAt: document.updatedAt.toISOString(),
+    };
+
+    return { success: true, length: 1, data };
+  } catch (error) {
+    return {
+      success: false,
+      message: "Error occurred while finding document",
+    };
+  }
+}
+
 const availableTools = {
   searchDocuments: {
     func: searchDocuments,
     argsSchema: searchArgsSchema,
   },
   searchHistory: { func: searchHistory, argsSchema: searchArgsSchema },
+  getDocumentDetails: {
+    func: getDocumentDetails,
+    argsSchema: documentArgsSchema,
+  },
 };
 
 type ToolName = keyof typeof availableTools;
+type ToolRunResult =
+  | { success: true; name: "searchDocuments" | "searchHistory"; data: AssistantListItem[] }
+  | { success: true; name: "getDocumentDetails"; data: AssistantDocumentDetails }
+  | { success: false; message: string };
+
+async function runTool(
+  name: string,
+  args: Record<string, unknown>,
+  user: string,
+): Promise<ToolRunResult> {
+  if (!isValidToolName(name)) {
+    return { success: false, message: "Requested function does not exist." };
+  }
+
+  const tool = availableTools[name];
+  const validatedArgs = tool.argsSchema.safeParse({ ...args, user });
+  if (!validatedArgs.success) {
+    return { success: false, message: "Arguments of requested function are invalid." };
+  }
+
+  const result = await tool.func(validatedArgs.data as never);
+  if (!result.success) return result;
+
+  if (name === "getDocumentDetails") {
+    return { success: true, name, data: result.data as AssistantDocumentDetails };
+  }
+  return { success: true, name, data: result.data as AssistantListItem[] };
+}
 
 function isValidToolName(name: string): name is ToolName {
   return name in availableTools;
 }
 
-export { availableTools, isValidToolName };
+export { availableTools, isValidToolName, runTool };

@@ -28,6 +28,11 @@ const searchArgsSchema = z
     },
   );
 
+const documentArgsSchema = z.object({
+  user: z.string().min(1, "User ID is required"),
+  id: z.string().min(1, "Document ID is required"),
+});
+
 const assistantResponseSchema = z.object({
   message: z.string(),
   followUpMessage: z.string(),
@@ -63,4 +68,5 @@ export {
   assistantResponseJsonSchema,
   searchArgsSchema,
   userMessageSchema,
+  documentArgsSchema,
 };

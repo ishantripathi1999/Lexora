@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/message";
 import type { ChatMessageView } from "@/features/assistant/types";
 import DataList from "./DataList";
+import DocumentDetails from "./DocumentDetails";
 
 export default function ChatMessage({
   message,
@@ -61,6 +62,20 @@ export default function ChatMessage({
                       key={`history-${index}`}
                       type="history_list"
                       items={block.data}
+                    />
+                  );
+                }
+
+                if (block.type === "document_details") {
+                  return (
+                    <DocumentDetails
+                      key={`document-${block.data.id}-${index}`}
+                      id={block.data.id}
+                      title={block.data.title}
+                      createdAt={block.data.createdAt}
+                      updatedAt={block.data.updatedAt}
+                      operation={block.data.operation}
+                      content={block.data.response}
                     />
                   );
                 }

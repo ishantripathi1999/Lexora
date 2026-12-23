@@ -6,10 +6,20 @@ export type AssistantListItem = Pick<
   "id" | "title" | "response" | "date" | "operation"
 >;
 
+export type AssistantDocumentDetails = {
+  id: string;
+  title: string;
+  response: string;
+  operation: Document["operation"];
+  createdAt: string;
+  updatedAt: string;
+};
+
 export type AssistantBlockResponse =
   | { type: "text"; content: string }
   | { type: "document_list"; data: AssistantListItem[] }
-  | { type: "history_list"; data: AssistantListItem[] };
+  | { type: "history_list"; data: AssistantListItem[] }
+  | { type: "document_details"; data: AssistantDocumentDetails };
 
 export type MessageResponse = {
   id: string;

@@ -1,11 +1,9 @@
 import ai from "@/lib/gemini";
-import {
-  availableTools,
-  isValidToolName,
-} from "@/features/assistant/server/tools/handlers";
+import { runTool } from "@/features/assistant/server/tools/handlers";
 import {
   searchDocumentsDeclaration,
   searchHistoryDeclaration,
+  getDocumentDetailsDeclaration,
 } from "@/features/assistant/server/tools/functionDeclarations";
 import { getAssistantSystemInstruction } from "@/features/assistant/server/prompts/systemInstruction";
 import {
@@ -29,8 +27,12 @@ async function runAssistant(
       model: "gemini-3.5-flash-lite",
       system_instruction,
       input,
-      // previous_interaction_id: lastInteractionId,
-      tools: [searchDocumentsDeclaration, searchHistoryDeclaration],
+      previous_interaction_id: lastInteractionId,
+      tools: [
+        searchDocumentsDeclaration,
+        searchHistoryDeclaration,
+        getDocumentDetailsDeclaration,
+      ],
       response_format: {
         type: "text",
         mime_type: "application/json",
@@ -57,61 +59,32 @@ async function runAssistant(
       }
       toolCallRounds += 1;
 
-      console.log("functionCalls", functionCalls);
-
       const functionResults = [];
       for (const step of functionCalls) {
         const { name: stepName, id: stepId, arguments: args } = step;
-        if (!isValidToolName(stepName)) {
+        const result = await runTool(stepName, args, user);
+        if (!result.success) {
           functionResults.push({
             type: "function_result" as const,
             name: stepName,
             call_id: stepId,
             is_error: true,
-            result: {
-              success: false,
-              message: "Requested function does not exist.",
-            },
+            result,
           });
           continue;
-        } else {
-          const { func, argsSchema } = availableTools[stepName];
-          const validatedArgs = argsSchema.safeParse({ ...args, user });
-          if (!validatedArgs.success) {
-            functionResults.push({
-              type: "function_result" as const,
-              name: stepName,
-              call_id: stepId,
-              is_error: true,
-              result: {
-                success: false,
-                message: "Arguments of requested function are invalid",
-              },
-            });
-            continue;
-          }
-          const result = await func(validatedArgs.data);
-          if (!("data" in result)) {
-            functionResults.push({
-              type: "function_result" as const,
-              name: stepName,
-              call_id: stepId,
-              is_error: true,
-              result,
-            });
-          } else {
-            functionResults.push({
-              type: "function_result" as const,
-              name: stepName,
-              call_id: stepId,
-              result,
-            });
-            frontendData.push(
-              stepName === "searchDocuments"
-                ? { type: "document_list", data: result.data }
-                : { type: "history_list", data: result.data },
-            );
-          }
+        }
+        functionResults.push({
+          type: "function_result" as const,
+          name: stepName,
+          call_id: stepId,
+          result: { success: true, data: result.data },
+        });
+        if (result.name === "searchDocuments") {
+          frontendData.push({ type: "document_list", data: result.data });
+        } else if (result.name === "searchHistory") {
+          frontendData.push({ type: "history_list", data: result.data });
+        } else if (result.name === "getDocumentDetails") {
+          frontendData.push({ type: "document_details", data: result.data });
         }
       }
 
@@ -119,7 +92,11 @@ async function runAssistant(
         model: "gemini-3.5-flash-lite",
         system_instruction,
         input: functionResults,
-        tools: [searchDocumentsDeclaration, searchHistoryDeclaration],
+        tools: [
+          searchDocumentsDeclaration,
+          searchHistoryDeclaration,
+          getDocumentDetailsDeclaration,
+        ],
         response_format: {
           type: "text",
           mime_type: "application/json",

@@ -17,7 +17,7 @@ const searchDocumentsDeclaration = {
         type: "array",
         items: {
           type: "string",
-        enum: operationValues,
+          enum: operationValues,
         },
         description: "One or more operation types to filter documents by.",
       },
@@ -67,7 +67,7 @@ const searchHistoryDeclaration = {
         type: "array",
         items: {
           type: "string",
-        enum: operationValues,
+          enum: operationValues,
         },
         description: "One or more operation types to filter history by.",
       },
@@ -100,4 +100,26 @@ const searchHistoryDeclaration = {
   },
 } as const;
 
-export { searchDocumentsDeclaration, searchHistoryDeclaration };
+const getDocumentDetailsDeclaration = {
+  type: "function",
+  name: "getDocumentDetails",
+  description:
+    "Retrieve the complete details and content of a specific saved Document using its exact document ID. Use this when the user wants to open, view, or read a particular saved Document.",
+  parameters: {
+    type: "object",
+    properties: {
+      id: {
+        type: "string",
+        description:
+          "The exact ID of the saved Document obtained from previous search results or conversation context.",
+      },
+    },
+    required: ["id"],
+  },
+} as const;
+
+export {
+  searchDocumentsDeclaration,
+  searchHistoryDeclaration,
+  getDocumentDetailsDeclaration,
+};
